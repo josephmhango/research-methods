@@ -13,6 +13,7 @@ execute:
   echo: true
   warning: false
   message: false
+  freeze: false
 editor: visual
 ---
 
@@ -22,10 +23,25 @@ editor: visual
 #| echo: false
 library(ggplot2)
 library(dplyr)
-library(sf)
 set.seed(123)
 
-theme_set(theme_minimal(base_size = 16))
+navy <- "#123B63"
+blue <- "#2F75B5"
+sky <- "#8EC9E8"
+pale_blue <- "#DCEEF8"
+red <- "#C44E52"
+green <- "#2A9D8F"
+grey <- "#64748B"
+
+theme_set(
+  theme_minimal(base_size = 17) +
+    theme(
+      plot.title = element_text(colour = navy, face = "bold"),
+      plot.subtitle = element_text(colour = grey),
+      strip.text = element_text(colour = navy, face = "bold"),
+      legend.position = "bottom"
+    )
+)
 ```
 
 ## Today’s session
@@ -73,8 +89,10 @@ Ideally: **low bias & low variance**\
 ```{r}
 #| label: bias-variance-bullseye-2
 #| fig-cap: "Bias–variance bullseye plots"
-#| fig-width: 8
-#| fig-height: 6
+#| fig-width: 10
+#| fig-height: 5.3
+#| out-width: "96%"
+#| fig-align: center
 #| echo: false
 make_ring <- function(r = 1, n = 400) {
   theta <- seq(0, 2 * pi, length.out = n)
@@ -118,7 +136,10 @@ darts <- bind_rows(
   make_darts(0.6, 0.6, 0.30, "High bias, high variance")
 )
 
-ggplot() +
+rings$scenario <- factor(rings$scenario, levels = scenarios)
+darts$scenario <- factor(darts$scenario, levels = scenarios)
+
+bullseye_plot <- ggplot() +
   geom_path(
     data = rings,
     aes(x, y, group = interaction(r, scenario)),
@@ -128,43 +149,335 @@ ggplot() +
   geom_point(
     data = darts,
     aes(x, y),
-    alpha = 0.7
+    alpha = 0.78,
+    colour = navy,
+    size = 2.3
   ) +
   coord_equal() +
-  facet_wrap(~ scenario) +
+  facet_wrap(~ scenario, nrow = 1) +
   labs(
-    title = "Bias–variance bullseye scenarios",
-    subtitle = "Different combinations of bias and variance",
+    subtitle = "Each dot is an estimate from a different sample",
     fill = NULL
+  ) +
+  theme(
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    panel.grid = element_blank(),
+    panel.spacing = grid::unit(0.8, "lines")
   )
+
+print(bullseye_plot)
 ```
 
 ------------------------------------------------------------------------
 
 ## Part 2 – Sampling theory
 
--   How inference depends on your **sampling design**
--   **Design-based vs model-based** thinking
--   Error, power, and effect size
+-   **Sampling theory** studies how we select a sample from a population and how that selection affects the conclusions we can draw about the population.
+
+::: {.sampling-flow}
+::: {.flow-step}
+**Population**
+
+The full group we want to understand
+:::
+::: {.flow-arrow}
+→
+:::
+::: {.flow-step}
+**Sampling design**
+
+The rule used to select units
+:::
+::: {.flow-arrow}
+→
+:::
+::: {.flow-step}
+**Sample**
+
+The units we observe
+:::
+::: {.flow-arrow}
+→
+:::
+::: {.flow-step}
+**Inference**
+
+What the sample supports us to say
+:::
+:::
+
+The sampling design links the observed sample to the wider population.
 
 ------------------------------------------------------------------------
 
-## Design-based vs model-based inference
+## Randomness begins with the sample we draw
 
--   **Design-based inference**: randomness comes from the *sampling design* (e.g., SRS, stratified, cluster).\
-    Estimators are justified by randomization; validity does not rely on a strong model for the population.
--   **Model-based inference**: treat the population as a realization of a **statistical model** (e.g., spatial regression, Gaussian field).\
-    Inference is conditional on the model being approximately correct.
--   In practice, **design-based approaches are robust but can be inefficient**, while **model-based approaches can be very efficient but fragile if the model is wrong**.
--   Many modern surveys use a **hybrid strategy**: a good probability design plus a model to improve precision.
+The population can remain fixed while a random design selects different units on each attempt. The estimates change because the samples change.
+
+```{r}
+#| label: sampling-randomness
+#| echo: false
+#| fig-width: 10
+#| fig-height: 4.7
+#| out-width: "96%"
+#| fig-align: center
+set.seed(22)
+sampling_grid <- expand.grid(x = 1:10, y = 1:10)
+sample_a_ids <- sample(seq_len(nrow(sampling_grid)), 18)
+sample_b_ids <- sample(seq_len(nrow(sampling_grid)), 18)
+
+randomness_frames <- bind_rows(
+  sampling_grid |> mutate(panel = "Fixed population", selected = FALSE),
+  sampling_grid |> mutate(panel = "Random sample A", selected = row_number() %in% sample_a_ids),
+  sampling_grid |> mutate(panel = "Random sample B", selected = row_number() %in% sample_b_ids)
+)
+
+randomness_plot <- ggplot(randomness_frames, aes(x, y)) +
+  geom_tile(fill = pale_blue, colour = "white", linewidth = 0.45) +
+  geom_point(
+    data = randomness_frames |> filter(selected),
+    shape = 21,
+    fill = navy,
+    colour = "white",
+    size = 3.2,
+    stroke = 0.6
+  ) +
+  facet_wrap(~panel, nrow = 1) +
+  coord_equal() +
+  labs(subtitle = "The grid stays fixed. The selected units change.") +
+  theme(
+    axis.title = element_blank(),
+    axis.text = element_blank(),
+    panel.grid = element_blank()
+  )
+
+print(randomness_plot)
+```
 
 ------------------------------------------------------------------------
 
-## Typical sampling designs (conceptual)
+## Design-based inference follows the selection rule
 
--   **Simple random sampling (SRS)**: every unit has equal chance; conceptually simple, design-based gold standard.
--   **Stratified sampling**: partition the population into strata and sample within each; improves precision and ensures coverage.
--   **Cluster sampling**: sample whole groups (clusters) of nearby units; cheaper logistically but with larger sampling error.
+::: {.columns}
+::: {.column width="42%"}
+-   Start with a defined population and a sampling frame.
+-   Use a random rule that gives each unit a known chance of selection.
+-   Use those selection chances to estimate population values and sampling uncertainty.
+
+The design creates the randomness that supports the inference.
+:::
+
+::: {.column width="58%"}
+```{r}
+#| label: design-based-visual
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 4.6
+#| out-width: "100%"
+set.seed(31)
+design_grid <- expand.grid(x = 1:10, y = 1:10) |>
+  mutate(selected = row_number() %in% sample(seq_len(n()), 20))
+
+design_plot <- ggplot(design_grid, aes(x, y)) +
+  geom_tile(fill = pale_blue, colour = "white", linewidth = 0.45) +
+  geom_point(
+    data = design_grid |> filter(selected),
+    shape = 21,
+    fill = navy,
+    colour = "white",
+    size = 3.5,
+    stroke = 0.7
+  ) +
+  coord_equal() +
+  labs(
+    title = "Known random selection",
+    subtitle = "Every grid cell had the same chance of selection"
+  ) +
+  theme(
+    axis.title = element_blank(),
+    axis.text = element_blank(),
+    panel.grid = element_blank(),
+    legend.position = "none"
+  )
+
+print(design_plot)
+```
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Model-based inference follows an assumed pattern
+
+::: {.columns}
+::: {.column width="42%"}
+-   Describe how the response is expected to vary using a probability model.
+-   Estimate the model from observed units.
+-   Predict beyond the sample if the model describes the population well.
+
+A hybrid approach starts with a sound probability sample, then uses a model to improve precision.
+:::
+
+::: {.column width="58%"}
+```{r}
+#| label: model-based-visual
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 4.6
+#| out-width: "100%"
+set.seed(44)
+model_example <- data.frame(x = seq(1, 10, length.out = 24)) |>
+  mutate(y = 2 + 0.65 * x + rnorm(n(), 0, 1.25))
+
+model_plot <- ggplot(model_example, aes(x, y)) +
+  geom_point(size = 3, colour = navy, alpha = 0.78) +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE, colour = blue, fill = sky, linewidth = 1.2) +
+  labs(
+    title = "An assumed model links x to y",
+    subtitle = "The line and band depend on the model fitting the population",
+    x = "Predictor",
+    y = "Response"
+  )
+
+print(model_plot)
+```
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Simple random sampling selects units across the full frame
+
+::: {.columns}
+::: {.column width="48%"}
+-   Every unit has the same chance of selection.
+-   Each choice is made independently.
+-   The realised sample can still leave gaps by chance.
+
+**Use it when:** you have a complete sampling frame and travel between units is practical.
+:::
+
+::: {.column width="60%"}
+```{r}
+#| label: conceptual-srs-grid
+#| echo: false
+#| fig-width: 5.8
+#| fig-height: 4.8
+#| out-width: "100%"
+set.seed(55)
+concept_srs <- expand.grid(x = 1:10, y = 1:10) |>
+  mutate(selected = row_number() %in% sample(seq_len(n()), 20))
+
+concept_srs_plot <- ggplot(concept_srs, aes(x, y)) +
+  geom_tile(fill = pale_blue, colour = "white", linewidth = 0.45) +
+  geom_point(
+    data = concept_srs |> filter(selected),
+    shape = 21,
+    fill = navy,
+    colour = "white",
+    size = 3.5,
+    stroke = 0.7
+  ) +
+  coord_equal() +
+  labs() +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(concept_srs_plot)
+```
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Stratified sampling protects coverage of important groups
+
+::: {.columns}
+::: {.column width="40%"}
+-   Divide the population into meaningful strata before sampling.
+-   Draw a random sample inside every stratum.
+-   Coverage is planned rather than left to chance.
+
+**Use it when:** each group must be represented or values differ strongly between groups.
+:::
+
+::: {.column width="60%"}
+```{r}
+#| label: conceptual-stratified-grid
+#| echo: false
+#| fig-width: 5.8
+#| fig-height: 4.8
+#| out-width: "100%"
+set.seed(66)
+concept_stratified <- expand.grid(x = 1:10, y = 1:10) |>
+  mutate(stratum = case_when(y <= 3 ~ "South", y <= 7 ~ "Middle", TRUE ~ "North"))
+
+concept_strat_sample <- concept_stratified |>
+  group_by(stratum) |>
+  slice_sample(n = 6) |>
+  ungroup()
+
+concept_strat_plot <- ggplot(concept_stratified, aes(x, y, fill = stratum)) +
+  geom_tile(colour = "white", linewidth = 0.45, alpha = 0.48) +
+  geom_point(
+    data = concept_strat_sample,
+    shape = 21,
+    fill = navy,
+    colour = "white",
+    size = 3.5,
+    stroke = 0.7
+  ) +
+  scale_fill_manual(values = c("South" = "#BFDDEF", "Middle" = "#75B7D8", "North" = "#2F75B5")) +
+  coord_equal() +
+  labs(fill = "Stratum") +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(concept_strat_plot)
+```
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Cluster sampling concentrates work in selected groups
+
+::: {.columns}
+::: {.column width="40%"}
+-   Divide the population into natural or practical clusters.
+-   Randomly select clusters rather than isolated units.
+-   Observe all units, or a sample of units, inside the chosen clusters.
+
+**Use it when:** travel and fieldwork costs make a dispersed sample difficult.
+:::
+
+::: {.column width="60%"}
+```{r}
+#| label: conceptual-cluster-grid
+#| echo: false
+#| fig-width: 5.8
+#| fig-height: 4.8
+#| out-width: "100%"
+concept_cluster <- expand.grid(x = 1:10, y = 1:10) |>
+  mutate(
+    cluster_x = ceiling(x / 5),
+    cluster_y = ceiling(y / 5),
+    cluster = paste(cluster_x, cluster_y, sep = "-"),
+    selected = cluster %in% c("1-1", "2-2")
+  )
+
+concept_cluster_plot <- ggplot(concept_cluster, aes(x, y)) +
+  geom_tile(aes(fill = selected), colour = "white", linewidth = 0.45) +
+  scale_fill_manual(values = c(`FALSE` = pale_blue, `TRUE` = blue), guide = "none") +
+  geom_vline(xintercept = 5.5, colour = navy, linewidth = 1) +
+  geom_hline(yintercept = 5.5, colour = navy, linewidth = 1) +
+  coord_equal() +
+  labs() +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(concept_cluster_plot)
+```
+:::
+:::
 
 ------------------------------------------------------------------------
 
@@ -181,62 +494,186 @@ Sample size is driven by four quantities:
 
 ------------------------------------------------------------------------
 
-## Type I and Type II errors
+## Type I error is a rare sample under a true null hypothesis
 
-### Type I error (α)
+::: {.columns}
+::: {.column width="38%"}
+We choose a critical value before collecting data. If $H_0$ is true, a random sample can still produce a statistic beyond that boundary.
 
-A **false positive** — concluding an effect exists when it does *not*. We usually choose α = 0.05.
+-   The shaded tail is $\alpha$.
+-   With $\alpha = 0.05$, 5% of repeated samples would enter this region when $H_0$ is true.
+-   Rejecting $H_0$ in this situation is a **Type I error**.
+:::
 
-### Type II error (β)
-
-A **false negative** — failing to detect a real effect. Power = 1 − β measures how likely we are to detect the effect.
-
-Typical scientific studies aim for **80% power**, meaning β = 0.20.
+::: {.column width="62%"}
 
 ```{r}
-#| label: type-errors-2
-#| fig-cap: "Type I and II error regions"
-#| fig-width: 7
-#| fig-height: 5
+#| label: type-one-error
 #| echo: false
-x <- seq(-4, 8, length.out = 400)
-null <- dnorm(x, 0, 1)
-alt  <- dnorm(x, 2, 1)
-crit <- qnorm(0.95, 0, 1)
+#| fig-width: 6.2
+#| fig-height: 4.8
+#| out-width: "100%"
+#| fig-align: center
+error_x <- seq(-3.8, 4.8, length.out = 800)
+critical_value <- qnorm(0.95)
+type_one_data <- data.frame(x = error_x, density = dnorm(error_x))
 
-plot(x, null, type = "l", lwd = 2, col = "black", ylim = c(0, 0.45),
-     ylab = "Density", xlab = "Test statistic")
-lines(x, alt, lwd = 2, col = "steelblue")
-abline(v = crit, lty = 2)
-polygon(c(x[x > crit], rev(x[x > crit])), c(null[x > crit], rep(0, sum(x > crit))),
-        col = rgb(1, 0, 0, 0.3), border = NA)
-polygon(c(x[x < crit], rev(x[x < crit])), c(alt[x < crit], rep(0, sum(x < crit))),
-        col = rgb(0, 0, 1, 0.3), border = NA)
-legend("topright", legend = c("Null", "Alternative", "Type I", "Type II"),
-       col = c("black", "steelblue", rgb(1,0,0,0.3), rgb(0,0,1,0.3)),
-       lwd = c(2,2,10,10), bty = "n")
+type_one_plot <- ggplot(type_one_data, aes(x, density)) +
+  geom_area(
+    data = type_one_data |> filter(x >= critical_value),
+    fill = red,
+    alpha = 0.55
+  ) +
+  geom_line(colour = navy, linewidth = 1.35) +
+  geom_vline(xintercept = critical_value, linetype = "dashed", colour = red, linewidth = 1) +
+  annotate("text", x = 2.55, y = 0.09, label = "Type I error\nalpha = 0.05", colour = red, fontface = "bold", size = 5) +
+  annotate("text", x = critical_value, y = 0.43, label = "Critical value", hjust = -0.08, colour = red, size = 4.5) +
+  labs(
+    x = "Test statistic from a random sample",
+    y = "Density"
+  ) +
+  coord_cartesian(ylim = c(0, 0.46))
+
+print(type_one_plot)
 ```
+:::
+:::
 
 ------------------------------------------------------------------------
 
-## Example: Power analysis in R
+## Type II error occurs when a real effect remains below the boundary
 
-Below is an example power calculation for a **two-sample t‑test** when the effect size varies.
+::: {.columns}
+::: {.column width="40%"}
+1.  Set the critical value using the null distribution.
+2.  Specify the effect size that would be meaningful under the alternative hypothesis.
+3.  Measure how much of that alternative distribution remains below the critical value.
+
+The shaded area is $\beta$: the probability of failing to reject $H_0$ when the specified effect is real. We calculate $\beta$ for a chosen effect size because each possible true effect produces a different value of $\beta$. If we overestimate the true effect, the distributions overlap more than planned, so the actual $\beta$ is larger and the study is more likely to miss the real effect.
+:::
+
+::: {.column width="60%"}
+
+```{r}
+#| label: type-two-error
+#| echo: false
+#| fig-width: 6
+#| fig-height: 4.8
+#| out-width: "100%"
+#| fig-align: center
+alternative_mean <- 2.0
+observed_statistic <- 0.85
+type_two_data <- data.frame(
+  x = error_x,
+  null_density = dnorm(error_x),
+  alternative_density = dnorm(error_x, mean = alternative_mean)
+)
+
+type_two_plot <- ggplot(type_two_data, aes(x)) +
+  geom_area(
+    data = type_two_data |> filter(x < critical_value),
+    aes(y = alternative_density),
+    fill = sky,
+    alpha = 0.65
+  ) +
+  geom_line(aes(y = null_density), colour = grey, linewidth = 1, linetype = "dashed") +
+  geom_line(aes(y = alternative_density), colour = blue, linewidth = 1.35) +
+  geom_vline(xintercept = critical_value, linetype = "dashed", colour = red, linewidth = 1) +
+  annotate("point", x = observed_statistic, y = 0.015, colour = navy, size = 4) +
+  annotate("text", x = observed_statistic, y = 0.055, label = "Observed statistic\nstays here", colour = navy, fontface = "bold", size = 4.4) +
+  annotate("text", x = 0.15, y = 0.25, label = "beta", colour = blue, fontface = "bold", size = 6) +
+  labs(
+    x = "Test statistic from a random sample",
+    y = "Density"
+  ) +
+  coord_cartesian(ylim = c(0, 0.46))
+
+print(type_two_plot)
+```
+:::
+:::
+
+------------------------------------------------------------------------
+
+## Power is the probability of detecting the effect we planned for
+
+Power equals $1-\beta$. We increase power by reducing the part of the alternative distribution that remains below the critical value.
+
+```{r}
+#| label: power-intuition
+#| echo: false
+#| fig-width: 10
+#| fig-height: 4.8
+#| out-width: "96%"
+#| fig-align: center
+make_power_panel <- function(effect, label) {
+  data.frame(
+    x = error_x,
+    density = dnorm(error_x, mean = effect),
+    panel = label,
+    region = ifelse(error_x < critical_value, "beta: missed effect", "Power: detected effect")
+  )
+}
+
+power_data <- bind_rows(
+  make_power_panel(1.0, "Smaller effect: power 26%"),
+  make_power_panel(2.5, "Larger effect: power 80%")
+) |>
+  mutate(panel = factor(panel, levels = c("Smaller effect: power 26%", "Larger effect: power 80%")))
+
+power_plot <- ggplot(power_data, aes(x, density, fill = region)) +
+  geom_area(alpha = 0.72) +
+  geom_line(colour = navy, linewidth = 1.15) +
+  geom_vline(xintercept = critical_value, linetype = "dashed", colour = red, linewidth = 1) +
+  facet_wrap(~panel, nrow = 1) +
+  scale_fill_manual(values = c("beta: missed effect" = sky, "Power: detected effect" = green)) +
+  labs(
+    subtitle = "The decision boundary and alpha stay fixed. A larger shift leaves less beta.",
+    x = "Test statistic from a random sample",
+    y = "Density",
+    fill = NULL
+  ) +
+  coord_cartesian(ylim = c(0, 0.46))
+
+print(power_plot)
+```
+
+Plan for a large $1-\beta$, often 0.80 or higher, so a meaningful effect has a good chance of crossing the decision boundary.
+
+------------------------------------------------------------------------
+
+## Smaller effects require larger samples
+
+This example holds power at 80% and $\alpha$ at 0.05 for a two-sample t-test. Detecting a subtle difference requires more observations because the two sampling distributions overlap more strongly.
 
 ```{r}
 #| label: power-analysis-2
 #| fig-cap: "Required sample size as a function of effect size"
-#| fig-width: 7
-#| fig-height: 5
-library(pwr)
+#| fig-width: 9
+#| fig-height: 4.8
+#| out-width: "92%"
+#| fig-align: center
+#| echo: false
 
 effects <- seq(0.2, 1, by = 0.05)
-res <- sapply(effects, function(d) pwr.t.test(d = d, power = 0.8, sig.level = 0.05, type = "two.sample")$n)
+required_n <- sapply(
+  effects,
+  function(d) ceiling(power.t.test(delta = d, sd = 1, power = 0.8, sig.level = 0.05, type = "two.sample")$n)
+)
 
-plot(effects, res, type = "l", lwd = 2,
-     xlab = "Effect size (Cohen's d)",
-     ylab = "Required sample size per group",
-     main = "Smaller effects require larger samples")
+power_size_data <- data.frame(effect = effects, required_n = required_n)
+
+power_size_plot <- ggplot(power_size_data, aes(effect, required_n)) +
+  geom_area(fill = pale_blue) +
+  geom_line(colour = navy, linewidth = 1.4) +
+  geom_point(colour = blue, size = 2.5) +
+  labs(
+    subtitle = "Required observations per treatment group for 80% power",
+    x = "Planned effect size in standard deviation units",
+    y = "Required sample size per group"
+  )
+
+print(power_size_plot)
 ```
 
 ------------------------------------------------------------------------
@@ -264,14 +701,30 @@ We now have: - A conceptual grounding in **bias and variance** - A working pictu
 
 ------------------------------------------------------------------------
 
-## Spatial example – create a study region in R
+## Spatial example – create a study region in R {.spatial-workflow .spatial-tight}
+
+::: {.columns}
+::: {.column width="40%"}
+The grid represents the **sampling frame**. Each cell is a place that we could select, and colour shows the pollution value that we want the sample to represent.
+
+**Start with a shapefile in R**
+
+1.  Load the `sf`, `dplyr`, and `ggplot2` packages.
+2.  Use `st_read()` to load a `.shp` or `.gpkg` boundary. Keep the companion shapefile parts in the same folder.
+3.  Use `st_make_grid()` to create candidate cells, then `st_intersection()` to trim the grid to the boundary.
+4.  Use `geom_sf()` to check the complete frame before selecting locations.
+:::
+
+::: {.column width="52%"}
 
 ```{r}
 #| label: make-grid-2
-#| fig-cap: "Simulated study region (grid)"
-#| fig-width: 6
-#| fig-height: 6
+#| fig-width: 6.4
+#| fig-height: 4.7
+#| out-width: "100%"
+#| fig-align: center
 #| echo: false
+set.seed(101)
 grid <- expand.grid(
   x = 1:10,
   y = 1:10
@@ -282,99 +735,134 @@ grid <- grid |>
     value = 0.3 * x + 0.1 * y + rnorm(n(), sd = 0.8)
   )
 
-ggplot(grid, aes(x, y, fill = value)) +
-  geom_tile(color = "grey80") +
-  scale_fill_viridis_c(option = "C") +
+study_region_plot <- ggplot(grid, aes(x, y, fill = value)) +
+  geom_tile(color = "white", linewidth = 0.55) +
+  scale_fill_gradientn(colours = c("#E8F3F8", "#8EC9E8", "#2F75B5", "#123B63")) +
   coord_equal() +
   labs(
-    title = "Simulated 'pollution' surface",
-    fill = "Value"
-  )
+    x = "West to east",
+    y = "South to north",
+    fill = "Pollution"
+  ) +
+  theme(panel.grid = element_blank())
+
+print(study_region_plot)
 ```
+:::
+:::
 
 ------------------------------------------------------------------------
 
-## Convenience sampling
+## Convenience sampling {.spatial-workflow}
 
--   **Convenience sampling** selects units that are easiest to reach or access, rather than using random or systematic selection.
+::: {.columns}
+::: {.column width="48%"}
+Convenience sampling selects locations that are easy to reach, such as sites near a road or field station. This saves time, but it can miss parts of the study region and create **selection bias**.
 
--   This approach is often quick and low-cost, relying on availability rather than a defined sampling plan.
+**How this works in R**
 
--   It does not ensure that every member of the population has a chance of selection, introducing **selection bias**.
+1.  Use `st_read()` to load the full frame and an access layer, such as roads.
+2.  Use `st_filter()` to find locations near the roads. Use `filter()` if the data already contain an accessibility column.
+3.  Use `geom_sf()` to plot the selected sites over the full frame.
+4.  Compare the selected area with the full region before interpreting the sample.
+:::
 
--   As a result, the sample may not be representative, and findings may not generalize to the broader population.
-
--   In environmental studies, examples include sampling near roads, field stations, or other easily accessible sites.
+::: {.column width="52%"}
 
 ```{r}
 #| label: convenience-sample-2
-#| fig-cap: "Convenience sample in the bottom-left area"
-#| fig-width: 6
-#| fig-height: 6
+#| fig-width: 6.4
+#| fig-height: 4.7
+#| out-width: "100%"
+#| fig-align: center
 #| echo: false
 conv_sample <- grid |>
   filter(x <= 4, y <= 4)
 
-ggplot() +
-  geom_tile(data = grid, aes(x, y, fill = value), color = "grey90") +
-  geom_point(data = conv_sample, aes(x, y), color = "black", size = 2) +
-  scale_fill_viridis_c(option = "C") +
+convenience_plot <- ggplot() +
+  geom_tile(data = grid, aes(x, y, fill = value), color = "white", linewidth = 0.45) +
+  geom_point(data = conv_sample, aes(x, y), shape = 21, fill = "white", color = navy, size = 3.2, stroke = 1) +
+  scale_fill_gradientn(colours = c("#E8F3F8", "#8EC9E8", "#2F75B5", "#123B63")) +
   coord_equal() +
-  labs(title = "Convenience sampling: corner only", subtitle = "High risk of bias", fill = "Value")
+  labs(subtitle = "Accessible sites cover only one corner", fill = "Pollution") +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(convenience_plot)
 ```
+:::
+:::
 
 ------------------------------------------------------------------------
 
 ## Simple random sampling (SRS)
 
--   **Simple Random Sampling (SRS)** is a method where every unit in the population has an equal and independent chance of being selected.
+::: {.columns}
+::: {.column width="38%"}
+Every grid cell has the same independent chance of selection.
 
--   SRS does not consider spatial, temporal, or group structure—samples are chosen uniformly from the entire sampling frame.
+**Strength**
 
--   This approach is easy to implement and provides unbiased estimates as long as all units are accessible.
+The random design supports unbiased population estimates.
 
--   It may be inefficient in populations with strong spatial structure or gradients, potentially missing some areas entirely.
+**Trade-off**
 
--   SRS requires a complete list of all units and may not be practical when access or sampling is logistically constrained.
+The selected locations can leave spatial gaps, even when the method is fair.
+:::
+
+::: {.column width="62%"}
 
 ```{r}
 #| label: srs-sample-2
 #| fig-cap: "Simple random sample"
 #| fig-width: 6
-#| fig-height: 6
+#| fig-height: 5
+#| out-width: "100%"
+#| echo: false
 
 n_srs <- 20
 
 srs_sample <- grid |>
-  sample_n(n_srs)
+  slice_sample(n = n_srs)
 
-ggplot() +
-  geom_tile(data = grid, aes(x, y, fill = value), color = "grey90") +
-  geom_point(data = srs_sample, aes(x, y), color = "black", size = 2) +
-  scale_fill_viridis_c(option = "C") +
+srs_plot <- ggplot() +
+  geom_tile(data = grid, aes(x, y, fill = value), color = "white", linewidth = 0.45) +
+  geom_point(data = srs_sample, aes(x, y), shape = 21, fill = "white", color = navy, size = 3.6, stroke = 1.1) +
+  scale_fill_gradientn(colours = c("#E8F3F8", "#8EC9E8", "#2F75B5", "#123B63")) +
   coord_equal() +
-  labs(title = paste0("Simple random sample (n = ", n_srs, ")"), subtitle = "Unbiased under SRS", fill = "Value")
+  labs(fill = "Pollution") +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(srs_plot)
 ```
+:::
+:::
 
 ------------------------------------------------------------------------
 
 ## Stratified sampling
 
--   **Stratified sampling** divides the population into distinct subgroups (*strata*) based on important characteristics (such as habitat, region, or demographic group).
+::: {.columns}
+::: {.column width="38%"}
+The design divides the frame into three bands, then selects units randomly inside each band.
 
--   **Samples are randomly selected from within each stratum**, ensuring that all segments of the population are represented in the final sample.
+**Strength**
 
--   **Improves precision** of estimates, especially when there is substantial difference between strata but more similarity within each stratum.
+Every part of the north to south gradient receives planned coverage.
 
--   The number of samples from each stratum can be **proportional to its size** or allocated equally, depending on study goals.
+**Trade-off**
 
--   **Analysis must account for stratification** by appropriately weighting or aggregating results across strata to produce unbiased population-level estimates.
+The analysis must respect the number of units and selection chance in each stratum.
+:::
+
+::: {.column width="62%"}
 
 ```{r}
 #| label: stratified-sample-2
 #| fig-cap: "Stratified sampling by north/south bands"
 #| fig-width: 6
-#| fig-height: 6
+#| fig-height: 5
+#| out-width: "100%"
+#| echo: false
 
 grid_strat <- grid |>
   mutate(
@@ -389,36 +877,48 @@ n_per_stratum <- 8
 
 strat_sample <- grid_strat |>
   group_by(stratum) |>
-  sample_n(n_per_stratum) |>
+  slice_sample(n = n_per_stratum) |>
   ungroup()
 
-ggplot() +
-  geom_tile(data = grid_strat, aes(x, y, fill = value), color = "grey90") +
-  geom_point(data = strat_sample, aes(x, y, shape = stratum), color = "black", size = 2) +
-  scale_fill_viridis_c(option = "C") +
+stratified_plot <- ggplot() +
+  geom_tile(data = grid_strat, aes(x, y, fill = stratum), color = "white", linewidth = 0.45, alpha = 0.55) +
+  geom_point(data = strat_sample, aes(x, y, shape = stratum), color = navy, fill = "white", size = 3.5, stroke = 1) +
+  scale_fill_manual(values = c("South" = "#BFDDEF", "Middle" = "#75B7D8", "North" = "#2F75B5")) +
   coord_equal() +
-  labs(title = "Stratified sampling", subtitle = "Better coverage across landscape", fill = "Value", shape = "Stratum")
+  labs(fill = "Stratum", shape = "Stratum") +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(stratified_plot)
 ```
+:::
+:::
 
 ------------------------------------------------------------------------
 
-## Cluster sampling
+## Cluster sampling {.spatial-workflow}
 
--   **Cluster sampling** groups the population into clusters (e.g., spatial blocks, villages, or schools) that are often based on natural or convenient divisions.
+::: {.columns}
+::: {.column width="48%"}
+Cluster sampling divides the frame into groups, such as villages or map blocks, then randomly selects whole groups. Sampling stays concentrated, which can reduce travel and field costs.
 
--   **Randomly selects entire clusters**, then samples all (or a subset of) units within those chosen clusters, rather than drawing from the population at large.
+**How this works with shapefiles**
 
--   **Reduces cost and logistical effort**, since sampling is concentrated in a small number of locations, making it practical for widely dispersed populations.
+1.  Load the sampling units and cluster boundaries with `st_read()`.
+2.  Use `st_join()` to give every sampling unit a cluster ID.
+3.  Use `sample()` to select cluster IDs, then `filter()` to keep their units.
+4.  Use `geom_sf()` to check the selected clusters.
 
--   **Works best when clusters are similar to each other but internally heterogeneous**, so that each selected cluster is representative of the whole population.
+Units within one cluster may be similar, so the later analysis must retain the cluster ID.
+:::
 
--   **Statistical analysis must account for the cluster structure**, as observations within clusters may be more alike—this increases sampling error compared to simple random sampling.
+::: {.column width="52%"}
 
 ```{r}
 #| label: cluster-sample-2
-#| fig-cap: "Cluster sampling using 5×5 blocks"
-#| fig-width: 6
-#| fig-height: 6
+#| fig-width: 6.4
+#| fig-height: 4.7
+#| out-width: "100%"
+#| fig-align: center
 #| echo: false
 
 grid_cluster <- grid |>
@@ -428,29 +928,34 @@ grid_cluster <- grid |>
     cluster_id = paste0("C", cluster_x, "_", cluster_y)
   )
 
-unique_clusters <- unique(grid_cluster$cluster_id)
-selected_clusters <- sample(unique_clusters, size = 3)
+selected_clusters <- c("C1_1", "C2_2")
 
 cluster_sample <- grid_cluster |>
   filter(cluster_id %in% selected_clusters)
 
-ggplot() +
-  geom_tile(data = grid_cluster, aes(x, y, fill = value), color = "grey90") +
-  geom_tile(
-    data = cluster_sample,
-    aes(x, y),
-    color = "black",
-    fill = NA,
-    linewidth = 1
-  ) +
-  scale_fill_viridis_c(option = "C") +
-  coord_equal() +
-  labs(
-    title = "Cluster sampling",
-    subtitle = "Sampling whole blocks (clusters) at once",
-    fill = "Value"
+cluster_bounds <- cluster_sample |>
+  group_by(cluster_id) |>
+  summarise(
+    xmin = min(x) - 0.5,
+    xmax = max(x) + 0.5,
+    ymin = min(y) - 0.5,
+    ymax = max(y) + 0.5,
+    .groups = "drop"
   )
+
+cluster_plot <- ggplot() +
+  geom_tile(data = grid_cluster, aes(x, y, fill = value), color = "white", linewidth = 0.45) +
+  geom_tile(data = cluster_sample, aes(x, y), fill = sky, alpha = 0.5) +
+  geom_rect(data = cluster_bounds, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax), fill = NA, color = navy, linewidth = 1.5) +
+  scale_fill_gradientn(colours = c("#E8F3F8", "#8EC9E8", "#2F75B5", "#123B63")) +
+  coord_equal() +
+  labs(subtitle = "Two complete blocks are selected", fill = "Pollution") +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(cluster_plot)
 ```
+:::
+:::
 
 ------------------------------------------------------------------------
 
@@ -482,21 +987,30 @@ The *definition* of clusters or strata can greatly impact the results of samplin
 
 ------------------------------------------------------------------------
 
-## Statistical Methods – Example: k-means Clustering
+## k-means can create groups from auxiliary variables {.spatial-workflow .spatial-tight}
 
--   **k-means** is an algorithm that partitions units into (k) clusters so that units within a cluster are more similar to each other than to those in other clusters.
--   **Steps:**
-    1.  Specify number of clusters ((k)).
-    2.  Randomly assign initial cluster centers.
-    3.  Assign each unit to the nearest center.
-    4.  Update centers and repeat until stable.
--   **Application:** Often used to create clusters or strata using continuous auxiliary variables (e.g., income, environmental gradients).
+::: {.columns}
+::: {.column width="48%"}
+`kmeans()` groups sampling units that have similar values. For example, it can use pollution and elevation to create candidate strata before sampling.
+
+**How this works in R**
+
+1.  Begin with one row for each spatial unit and columns for the variables that define similarity.
+2.  Use `st_drop_geometry()` for an `sf` object, then `scale()` so variables with large units do not dominate.
+3.  Run `kmeans(..., centers = k)` from the `stats` package and add the group number to the spatial data.
+4.  Use `geom_sf(aes(fill = cluster))` to map the groups before sampling.
+
+Choose $k$ from the study purpose. K-means groups similar values, but it does not guarantee that neighbouring areas belong to the same group.
+:::
+
+::: {.column width="52%"}
 
 ```{r}
 #| label: k-means-demo
-#| fig-cap: "Creating strata/clusters using k-means clustering on two variables"
-#| fig-width: 6
-#| fig-height: 6
+#| fig-width: 6.4
+#| fig-height: 4.7
+#| out-width: "100%"
+#| fig-align: center
 #| echo: false
 
 set.seed(42)
@@ -507,16 +1021,20 @@ grid_kmeans <- grid |>
 km <- kmeans(grid_kmeans[,c("value", "elev")], centers = 4)
 grid_kmeans$cluster <- as.factor(km$cluster)
 
-ggplot(grid_kmeans, aes(x, y, fill = cluster)) +
+kmeans_plot <- ggplot(grid_kmeans, aes(x, y, fill = cluster)) +
   geom_tile(color = "white", linewidth = 0.1) +
   coord_equal() +
-  scale_fill_brewer(palette = "Set2") +
+  scale_fill_manual(values = c("#DCEEF8", "#8EC9E8", "#2F75B5", "#123B63")) +
   labs(
-    title = "k-means clustering for defining strata/clusters",
-    subtitle = "Units grouped using value & elevation",
-    fill = "Cluster"
-  )
+    subtitle = "Groups use pollution and elevation values",
+    fill = "Group"
+  ) +
+  theme(axis.title = element_blank(), axis.text = element_blank(), panel.grid = element_blank())
+
+print(kmeans_plot)
 ```
+:::
+:::
 
 ------------------------------------------------------------------------
 

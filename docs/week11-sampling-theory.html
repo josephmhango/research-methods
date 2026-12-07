@@ -29,72 +29,6 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
-    /* CSS for syntax highlighting */
-    html { -webkit-text-size-adjust: 100%; }
-    pre > code.sourceCode { white-space: pre; position: relative; }
-    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-    pre > code.sourceCode > span:empty { height: 1.2em; }
-    .sourceCode { overflow: visible; }
-    code.sourceCode > span { color: inherit; text-decoration: inherit; }
-    div.sourceCode { margin: 1em 0; }
-    pre.sourceCode { margin: 0; }
-    @media screen {
-    div.sourceCode { overflow: auto; }
-    }
-    @media print {
-    pre > code.sourceCode { white-space: pre-wrap; }
-    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-    }
-    pre.numberSource code
-      { counter-reset: source-line 0; }
-    pre.numberSource code > span
-      { position: relative; left: -4em; counter-increment: source-line; }
-    pre.numberSource code > span > a:first-child::before
-      { content: counter(source-line);
-        position: relative; left: -1em; text-align: right; vertical-align: baseline;
-        border: none; display: inline-block;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        padding: 0 4px; width: 4em;
-        color: #aaaaaa;
-      }
-    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
-      { color: #003b4f; background-color: #f1f3f5; }
-    @media screen {
-    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-    }
-    code span { color: #003b4f; } /* Normal */
-    code span.al { color: #ad0000; } /* Alert */
-    code span.an { color: #5e5e5e; } /* Annotation */
-    code span.at { color: #657422; } /* Attribute */
-    code span.bn { color: #ad0000; } /* BaseN */
-    code span.bu { } /* BuiltIn */
-    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #20794d; } /* Char */
-    code span.cn { color: #8f5902; } /* Constant */
-    code span.co { color: #5e5e5e; } /* Comment */
-    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
-    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
-    code span.dt { color: #ad0000; } /* DataType */
-    code span.dv { color: #ad0000; } /* DecVal */
-    code span.er { color: #ad0000; } /* Error */
-    code span.ex { } /* Extension */
-    code span.fl { color: #ad0000; } /* Float */
-    code span.fu { color: #4758ab; } /* Function */
-    code span.im { color: #00769e; } /* Import */
-    code span.in { color: #5e5e5e; } /* Information */
-    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
-    code span.op { color: #5e5e5e; } /* Operator */
-    code span.ot { color: #003b4f; } /* Other */
-    code span.pp { color: #ad0000; } /* Preprocessor */
-    code span.sc { color: #5e5e5e; } /* SpecialChar */
-    code span.ss { color: #20794d; } /* SpecialString */
-    code span.st { color: #20794d; } /* String */
-    code span.va { color: #111111; } /* Variable */
-    code span.vs { color: #20794d; } /* VerbatimString */
-    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-0fde88a82f0356838740f155f1088782.css">
   <link rel="stylesheet" href="scroll.css">
@@ -254,8 +188,9 @@ Dr K.J. Mhango
 </section>
 <section id="bullseye-scenarios" class="slide level2">
 <h2>Bullseye scenarios</h2>
-</section>
-<section class="slide level2">
+
+<img data-src="week11-sampling-theory_files/figure-revealjs/bias-variance-bullseye-2-1.png" style="width:96.0%" class="r-stretch quarto-figure-center"><p class="caption">Bias–variance bullseye plots</p></section>
+<section id="reflection-pause-1" class="slide level2">
 <h2>Reflection pause 1</h2>
 <p><strong>Pause for reflection.</strong> Use two minutes to consolidate the concept that has just concluded.</p>
 <ul>
@@ -267,29 +202,151 @@ Dr K.J. Mhango
 <section id="part-2-sampling-theory" class="slide level2">
 <h2>Part 2 – Sampling theory</h2>
 <ul>
-<li>How inference depends on your <strong>sampling design</strong></li>
-<li><strong>Design-based vs model-based</strong> thinking</li>
-<li>Error, power, and effect size</li>
+<li><strong>Sampling theory</strong> studies how we select a sample from a population and how that selection affects the conclusions we can draw about the population.</li>
 </ul>
+<div class="sampling-flow">
+<div class="flow-step">
+<p><strong>Population</strong></p>
+<p>The full group we want to understand</p>
+</div>
+<div class="flow-arrow">
+<p>→</p>
+</div>
+<div class="flow-step">
+<p><strong>Sampling design</strong></p>
+<p>The rule used to select units</p>
+</div>
+<div class="flow-arrow">
+<p>→</p>
+</div>
+<div class="flow-step">
+<p><strong>Sample</strong></p>
+<p>The units we observe</p>
+</div>
+<div class="flow-arrow">
+<p>→</p>
+</div>
+<div class="flow-step">
+<p><strong>Inference</strong></p>
+<p>What the sample supports us to say</p>
+</div>
+</div>
+<p>The sampling design links the observed sample to the wider population.</p>
 </section>
-<section id="design-based-vs-model-based-inference" class="slide level2">
-<h2>Design-based vs model-based inference</h2>
+<section id="randomness-begins-with-the-sample-we-draw" class="slide level2">
+<h2>Randomness begins with the sample we draw</h2>
+<p>The population can remain fixed while a random design selects different units on each attempt. The estimates change because the samples change.</p>
+
+<img data-src="week11-sampling-theory_files/figure-revealjs/sampling-randomness-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:96.0%"></section>
+<section id="design-based-inference-follows-the-selection-rule" class="slide level2">
+<h2>Design-based inference follows the selection rule</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
 <ul>
-<li><strong>Design-based inference</strong>: randomness comes from the <em>sampling design</em> (e.g., SRS, stratified, cluster).<br>
-Estimators are justified by randomization; validity does not rely on a strong model for the population.</li>
-<li><strong>Model-based inference</strong>: treat the population as a realization of a <strong>statistical model</strong> (e.g., spatial regression, Gaussian field).<br>
-Inference is conditional on the model being approximately correct.</li>
-<li>In practice, <strong>design-based approaches are robust but can be inefficient</strong>, while <strong>model-based approaches can be very efficient but fragile if the model is wrong</strong>.</li>
-<li>Many modern surveys use a <strong>hybrid strategy</strong>: a good probability design plus a model to improve precision.</li>
+<li>Start with a defined population and a sampling frame.</li>
+<li>Use a random rule that gives each unit a known chance of selection.</li>
+<li>Use those selection chances to estimate population values and sampling uncertainty.</li>
 </ul>
+<p>The design creates the randomness that supports the inference.</p>
+</div><div class="column" style="width:58%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/design-based-visual-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="typical-sampling-designs-conceptual" class="slide level2">
-<h2>Typical sampling designs (conceptual)</h2>
+<section id="model-based-inference-follows-an-assumed-pattern" class="slide level2">
+<h2>Model-based inference follows an assumed pattern</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
 <ul>
-<li><strong>Simple random sampling (SRS)</strong>: every unit has equal chance; conceptually simple, design-based gold standard.</li>
-<li><strong>Stratified sampling</strong>: partition the population into strata and sample within each; improves precision and ensures coverage.</li>
-<li><strong>Cluster sampling</strong>: sample whole groups (clusters) of nearby units; cheaper logistically but with larger sampling error.</li>
+<li>Describe how the response is expected to vary using a probability model.</li>
+<li>Estimate the model from observed units.</li>
+<li>Predict beyond the sample if the model describes the population well.</li>
 </ul>
+<p>A hybrid approach starts with a sound probability sample, then uses a model to improve precision.</p>
+</div><div class="column" style="width:58%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/model-based-visual-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="simple-random-sampling-selects-units-across-the-full-frame" class="slide level2">
+<h2>Simple random sampling selects units across the full frame</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<ul>
+<li>Every unit has the same chance of selection.</li>
+<li>Each choice is made independently.</li>
+<li>The realised sample can still leave gaps by chance.</li>
+</ul>
+<p><strong>Use it when:</strong> you have a complete sampling frame and travel between units is practical.</p>
+</div><div class="column" style="width:60%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/conceptual-srs-grid-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="stratified-sampling-protects-coverage-of-important-groups" class="slide level2">
+<h2>Stratified sampling protects coverage of important groups</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li>Divide the population into meaningful strata before sampling.</li>
+<li>Draw a random sample inside every stratum.</li>
+<li>Coverage is planned rather than left to chance.</li>
+</ul>
+<p><strong>Use it when:</strong> each group must be represented or values differ strongly between groups.</p>
+</div><div class="column" style="width:60%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/conceptual-stratified-grid-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="cluster-sampling-concentrates-work-in-selected-groups" class="slide level2">
+<h2>Cluster sampling concentrates work in selected groups</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li>Divide the population into natural or practical clusters.</li>
+<li>Randomly select clusters rather than isolated units.</li>
+<li>Observe all units, or a sample of units, inside the chosen clusters.</li>
+</ul>
+<p><strong>Use it when:</strong> travel and fieldwork costs make a dispersed sample difficult.</p>
+</div><div class="column" style="width:60%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/conceptual-cluster-grid-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
 <section id="how-do-we-decide-on-a-sample-size" class="slide level2">
 <h2>How do we decide on a sample size?</h2>
@@ -302,29 +359,61 @@ Inference is conditional on the model being approximately correct.</li>
 <li><strong>Power (1 − β)</strong>: Probability of correctly detecting a true effect.</li>
 </ul>
 </section>
-<section id="type-i-and-type-ii-errors" class="slide level2">
-<h2>Type I and Type II errors</h2>
-<h3 id="type-i-error-α">Type I error (α)</h3>
-<p>A <strong>false positive</strong> — concluding an effect exists when it does <em>not</em>. We usually choose α = 0.05.</p>
-<h3 id="type-ii-error-β">Type II error (β)</h3>
-<p>A <strong>false negative</strong> — failing to detect a real effect. Power = 1 − β measures how likely we are to detect the effect.</p>
-<p>Typical scientific studies aim for <strong>80% power</strong>, meaning β = 0.20.</p>
-</section>
-<section id="example-power-analysis-in-r" class="slide level2">
-<h2>Example: Power analysis in R</h2>
-<p>Below is an example power calculation for a <strong>two-sample t‑test</strong> when the effect size varies.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">library</span>(pwr)</span>
-<span id="cb1-2"><a></a></span>
-<span id="cb1-3"><a></a>effects <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.2</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.05</span>)</span>
-<span id="cb1-4"><a></a>res <span class="ot">&lt;-</span> <span class="fu">sapply</span>(effects, <span class="cf">function</span>(d) <span class="fu">pwr.t.test</span>(<span class="at">d =</span> d, <span class="at">power =</span> <span class="fl">0.8</span>, <span class="at">sig.level =</span> <span class="fl">0.05</span>, <span class="at">type =</span> <span class="st">"two.sample"</span>)<span class="sc">$</span>n)</span>
-<span id="cb1-5"><a></a></span>
-<span id="cb1-6"><a></a><span class="fu">plot</span>(effects, res, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lwd =</span> <span class="dv">2</span>,</span>
-<span id="cb1-7"><a></a>     <span class="at">xlab =</span> <span class="st">"Effect size (Cohen's d)"</span>,</span>
-<span id="cb1-8"><a></a>     <span class="at">ylab =</span> <span class="st">"Required sample size per group"</span>,</span>
-<span id="cb1-9"><a></a>     <span class="at">main =</span> <span class="st">"Smaller effects require larger samples"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="type-i-error-is-a-rare-sample-under-a-true-null-hypothesis" class="slide level2">
+<h2>Type I error is a rare sample under a true null hypothesis</h2>
+<div class="columns">
+<div class="column" style="width:38%;">
+<p>We choose a critical value before collecting data. If <span class="math inline">\(H_0\)</span> is true, a random sample can still produce a statistic beyond that boundary.</p>
+<ul>
+<li>The shaded tail is <span class="math inline">\(\alpha\)</span>.</li>
+<li>With <span class="math inline">\(\alpha = 0.05\)</span>, 5% of repeated samples would enter this region when <span class="math inline">\(H_0\)</span> is true.</li>
+<li>Rejecting <span class="math inline">\(H_0\)</span> in this situation is a <strong>Type I error</strong>.</li>
+</ul>
+</div><div class="column" style="width:62%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/type-one-error-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
 </div>
+</div>
+</div>
+</div></div>
 </section>
+<section id="type-ii-error-occurs-when-a-real-effect-remains-below-the-boundary" class="slide level2">
+<h2>Type II error occurs when a real effect remains below the boundary</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ol type="1">
+<li>Set the critical value using the null distribution.</li>
+<li>Specify the effect size that would be meaningful under the alternative hypothesis.</li>
+<li>Measure how much of that alternative distribution remains below the critical value.</li>
+</ol>
+<p>The shaded area is <span class="math inline">\(\beta\)</span>: the probability of failing to reject <span class="math inline">\(H_0\)</span> when the specified effect is real. We calculate <span class="math inline">\(\beta\)</span> for a chosen effect size because each possible true effect produces a different value of <span class="math inline">\(\beta\)</span>. If we overestimate the true effect, the distributions overlap more than planned, so the actual <span class="math inline">\(\beta\)</span> is larger and the study is more likely to miss the real effect.</p>
+</div><div class="column" style="width:60%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/type-two-error-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="power-is-the-probability-of-detecting-the-effect-we-planned-for" class="slide level2">
+<h2>Power is the probability of detecting the effect we planned for</h2>
+<p>Power equals <span class="math inline">\(1-\beta\)</span>. We increase power by reducing the part of the alternative distribution that remains below the critical value.</p>
+
+<img data-src="week11-sampling-theory_files/figure-revealjs/power-intuition-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:96.0%"><p>Plan for a large <span class="math inline">\(1-\beta\)</span>, often 0.80 or higher, so a meaningful effect has a good chance of crossing the decision boundary.</p>
+</section>
+<section id="smaller-effects-require-larger-samples" class="slide level2">
+<h2>Smaller effects require larger samples</h2>
+<p>This example holds power at 80% and <span class="math inline">\(\alpha\)</span> at 0.05 for a two-sample t-test. Detecting a subtle difference requires more observations because the two sampling distributions overlap more strongly.</p>
+
+<img data-src="week11-sampling-theory_files/figure-revealjs/power-analysis-2-1.png" style="width:92.0%" class="r-stretch quarto-figure-center"><p class="caption">Required sample size as a function of effect size</p></section>
 <section id="practical-guidance" class="slide level2">
 <h2>Practical guidance</h2>
 <ul>
@@ -341,7 +430,7 @@ Inference is conditional on the model being approximately correct.</li>
 <section id="next-well-see-how-these-ideas-play-out-in-spatial-sampling-in-r." class="slide level2">
 <h2>Next we’ll see how these ideas play out in <strong>spatial sampling in R</strong>.</h2>
 </section>
-<section class="slide level2">
+<section id="reflection-pause-2" class="slide level2">
 <h2>Reflection pause 2</h2>
 <p><strong>Pause for reflection.</strong> Use two minutes to consolidate the concept that has just concluded.</p>
 <ul>
@@ -358,85 +447,122 @@ Inference is conditional on the model being approximately correct.</li>
 <li>Visualise how design affects <strong>spatial coverage and bias</strong></li>
 </ul>
 </section>
-<section id="spatial-example-create-a-study-region-in-r" class="slide level2">
+<section id="spatial-example-create-a-study-region-in-r" class="slide level2 spatial-workflow spatial-tight">
 <h2>Spatial example – create a study region in R</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p>The grid represents the <strong>sampling frame</strong>. Each cell is a place that we could select, and colour shows the pollution value that we want the sample to represent.</p>
+<p><strong>Start with a shapefile in R</strong></p>
+<ol type="1">
+<li>Load the <code>sf</code>, <code>dplyr</code>, and <code>ggplot2</code> packages.</li>
+<li>Use <code>st_read()</code> to load a <code>.shp</code> or <code>.gpkg</code> boundary. Keep the companion shapefile parts in the same folder.</li>
+<li>Use <code>st_make_grid()</code> to create candidate cells, then <code>st_intersection()</code> to trim the grid to the boundary.</li>
+<li>Use <code>geom_sf()</code> to check the complete frame before selecting locations.</li>
+</ol>
+</div><div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/make-grid-2-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="convenience-sampling" class="slide level2">
+<section id="convenience-sampling" class="slide level2 spatial-workflow">
 <h2>Convenience sampling</h2>
-<ul>
-<li><p><strong>Convenience sampling</strong> selects units that are easiest to reach or access, rather than using random or systematic selection.</p></li>
-<li><p>This approach is often quick and low-cost, relying on availability rather than a defined sampling plan.</p></li>
-<li><p>It does not ensure that every member of the population has a chance of selection, introducing <strong>selection bias</strong>.</p></li>
-<li><p>As a result, the sample may not be representative, and findings may not generalize to the broader population.</p></li>
-<li><p>In environmental studies, examples include sampling near roads, field stations, or other easily accessible sites.</p></li>
-</ul>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p>Convenience sampling selects locations that are easy to reach, such as sites near a road or field station. This saves time, but it can miss parts of the study region and create <strong>selection bias</strong>.</p>
+<p><strong>How this works in R</strong></p>
+<ol type="1">
+<li>Use <code>st_read()</code> to load the full frame and an access layer, such as roads.</li>
+<li>Use <code>st_filter()</code> to find locations near the roads. Use <code>filter()</code> if the data already contain an accessibility column.</li>
+<li>Use <code>geom_sf()</code> to plot the selected sites over the full frame.</li>
+<li>Compare the selected area with the full region before interpreting the sample.</li>
+</ol>
+</div><div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/convenience-sample-2-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
 <section id="simple-random-sampling-srs" class="slide level2">
 <h2>Simple random sampling (SRS)</h2>
-<ul>
-<li><p><strong>Simple Random Sampling (SRS)</strong> is a method where every unit in the population has an equal and independent chance of being selected.</p></li>
-<li><p>SRS does not consider spatial, temporal, or group structure—samples are chosen uniformly from the entire sampling frame.</p></li>
-<li><p>This approach is easy to implement and provides unbiased estimates as long as all units are accessible.</p></li>
-<li><p>It may be inefficient in populations with strong spatial structure or gradients, potentially missing some areas entirely.</p></li>
-<li><p>SRS requires a complete list of all units and may not be practical when access or sampling is logistically constrained.</p></li>
-</ul>
+<div class="columns">
+<div class="column" style="width:38%;">
+<p>Every grid cell has the same independent chance of selection.</p>
+<p><strong>Strength</strong></p>
+<p>The random design supports unbiased population estimates.</p>
+<p><strong>Trade-off</strong></p>
+<p>The selected locations can leave spatial gaps, even when the method is fair.</p>
+</div><div class="column" style="width:62%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>n_srs <span class="ot">&lt;-</span> <span class="dv">20</span></span>
-<span id="cb2-2"><a></a></span>
-<span id="cb2-3"><a></a>srs_sample <span class="ot">&lt;-</span> grid <span class="sc">|&gt;</span></span>
-<span id="cb2-4"><a></a>  <span class="fu">sample_n</span>(n_srs)</span>
-<span id="cb2-5"><a></a></span>
-<span id="cb2-6"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb2-7"><a></a>  <span class="fu">geom_tile</span>(<span class="at">data =</span> grid, <span class="fu">aes</span>(x, y, <span class="at">fill =</span> value), <span class="at">color =</span> <span class="st">"grey90"</span>) <span class="sc">+</span></span>
-<span id="cb2-8"><a></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> srs_sample, <span class="fu">aes</span>(x, y), <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb2-9"><a></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"C"</span>) <span class="sc">+</span></span>
-<span id="cb2-10"><a></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
-<span id="cb2-11"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="fu">paste0</span>(<span class="st">"Simple random sample (n = "</span>, n_srs, <span class="st">")"</span>), <span class="at">subtitle =</span> <span class="st">"Unbiased under SRS"</span>, <span class="at">fill =</span> <span class="st">"Value"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/srs-sample-2-1.png" style="width:100.0%"></p>
+<figcaption>Simple random sample</figcaption>
+</figure>
 </div>
+</div>
+</div>
+</div></div>
 </section>
 <section id="stratified-sampling" class="slide level2">
 <h2>Stratified sampling</h2>
-<ul>
-<li><p><strong>Stratified sampling</strong> divides the population into distinct subgroups (<em>strata</em>) based on important characteristics (such as habitat, region, or demographic group).</p></li>
-<li><p><strong>Samples are randomly selected from within each stratum</strong>, ensuring that all segments of the population are represented in the final sample.</p></li>
-<li><p><strong>Improves precision</strong> of estimates, especially when there is substantial difference between strata but more similarity within each stratum.</p></li>
-<li><p>The number of samples from each stratum can be <strong>proportional to its size</strong> or allocated equally, depending on study goals.</p></li>
-<li><p><strong>Analysis must account for stratification</strong> by appropriately weighting or aggregating results across strata to produce unbiased population-level estimates.</p></li>
-</ul>
+<div class="columns">
+<div class="column" style="width:38%;">
+<p>The design divides the frame into three bands, then selects units randomly inside each band.</p>
+<p><strong>Strength</strong></p>
+<p>Every part of the north to south gradient receives planned coverage.</p>
+<p><strong>Trade-off</strong></p>
+<p>The analysis must respect the number of units and selection chance in each stratum.</p>
+</div><div class="column" style="width:62%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>grid_strat <span class="ot">&lt;-</span> grid <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a></a>  <span class="fu">mutate</span>(</span>
-<span id="cb3-3"><a></a>    <span class="at">stratum =</span> <span class="fu">cut</span>(</span>
-<span id="cb3-4"><a></a>      y,</span>
-<span id="cb3-5"><a></a>      <span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">3.33</span>, <span class="fl">6.66</span>, <span class="fl">10.1</span>),</span>
-<span id="cb3-6"><a></a>      <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"South"</span>, <span class="st">"Middle"</span>, <span class="st">"North"</span>)</span>
-<span id="cb3-7"><a></a>    )</span>
-<span id="cb3-8"><a></a>  )</span>
-<span id="cb3-9"><a></a></span>
-<span id="cb3-10"><a></a>n_per_stratum <span class="ot">&lt;-</span> <span class="dv">8</span></span>
-<span id="cb3-11"><a></a></span>
-<span id="cb3-12"><a></a>strat_sample <span class="ot">&lt;-</span> grid_strat <span class="sc">|&gt;</span></span>
-<span id="cb3-13"><a></a>  <span class="fu">group_by</span>(stratum) <span class="sc">|&gt;</span></span>
-<span id="cb3-14"><a></a>  <span class="fu">sample_n</span>(n_per_stratum) <span class="sc">|&gt;</span></span>
-<span id="cb3-15"><a></a>  <span class="fu">ungroup</span>()</span>
-<span id="cb3-16"><a></a></span>
-<span id="cb3-17"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb3-18"><a></a>  <span class="fu">geom_tile</span>(<span class="at">data =</span> grid_strat, <span class="fu">aes</span>(x, y, <span class="at">fill =</span> value), <span class="at">color =</span> <span class="st">"grey90"</span>) <span class="sc">+</span></span>
-<span id="cb3-19"><a></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> strat_sample, <span class="fu">aes</span>(x, y, <span class="at">shape =</span> stratum), <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb3-20"><a></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"C"</span>) <span class="sc">+</span></span>
-<span id="cb3-21"><a></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
-<span id="cb3-22"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Stratified sampling"</span>, <span class="at">subtitle =</span> <span class="st">"Better coverage across landscape"</span>, <span class="at">fill =</span> <span class="st">"Value"</span>, <span class="at">shape =</span> <span class="st">"Stratum"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/stratified-sample-2-1.png" style="width:100.0%"></p>
+<figcaption>Stratified sampling by north/south bands</figcaption>
+</figure>
 </div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="cluster-sampling" class="slide level2">
+<section id="cluster-sampling" class="slide level2 spatial-workflow">
 <h2>Cluster sampling</h2>
-<ul>
-<li><p><strong>Cluster sampling</strong> groups the population into clusters (e.g., spatial blocks, villages, or schools) that are often based on natural or convenient divisions.</p></li>
-<li><p><strong>Randomly selects entire clusters</strong>, then samples all (or a subset of) units within those chosen clusters, rather than drawing from the population at large.</p></li>
-<li><p><strong>Reduces cost and logistical effort</strong>, since sampling is concentrated in a small number of locations, making it practical for widely dispersed populations.</p></li>
-<li><p><strong>Works best when clusters are similar to each other but internally heterogeneous</strong>, so that each selected cluster is representative of the whole population.</p></li>
-<li><p><strong>Statistical analysis must account for the cluster structure</strong>, as observations within clusters may be more alike—this increases sampling error compared to simple random sampling.</p></li>
-</ul>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p>Cluster sampling divides the frame into groups, such as villages or map blocks, then randomly selects whole groups. Sampling stays concentrated, which can reduce travel and field costs.</p>
+<p><strong>How this works with shapefiles</strong></p>
+<ol type="1">
+<li>Load the sampling units and cluster boundaries with <code>st_read()</code>.</li>
+<li>Use <code>st_join()</code> to give every sampling unit a cluster ID.</li>
+<li>Use <code>sample()</code> to select cluster IDs, then <code>filter()</code> to keep their units.</li>
+<li>Use <code>geom_sf()</code> to check the selected clusters.</li>
+</ol>
+<p>Units within one cluster may be similar, so the later analysis must retain the cluster ID.</p>
+</div><div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/cluster-sample-2-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
 <section id="how-are-clusters-and-strata-created" class="slide level2">
 <h2>How are clusters and strata created?</h2>
@@ -449,7 +575,7 @@ Inference is conditional on the model being approximately correct.</li>
 </ul>
 <p>The <em>definition</em> of clusters or strata can greatly impact the results of sampling—so, how do we create them?</p>
 </section>
-<section class="slide level2">
+<section id="reflection-pause-3" class="slide level2">
 <h2>Reflection pause 3</h2>
 <p><strong>Pause for reflection.</strong> Use two minutes to consolidate the concept that has just concluded.</p>
 <ul>
@@ -476,19 +602,30 @@ Inference is conditional on the model being approximately correct.</li>
 <li><strong>Con:</strong> Requires sufficient, relevant data and analysis.</li>
 </ul>
 </section>
-<section id="statistical-methods-example-k-means-clustering" class="slide level2">
-<h2>Statistical Methods – Example: k-means Clustering</h2>
-<ul>
-<li><strong>k-means</strong> is an algorithm that partitions units into (k) clusters so that units within a cluster are more similar to each other than to those in other clusters.</li>
-<li><strong>Steps:</strong>
+<section id="k-means-can-create-groups-from-auxiliary-variables" class="slide level2 spatial-workflow spatial-tight">
+<h2>k-means can create groups from auxiliary variables</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><code>kmeans()</code> groups sampling units that have similar values. For example, it can use pollution and elevation to create candidate strata before sampling.</p>
+<p><strong>How this works in R</strong></p>
 <ol type="1">
-<li>Specify number of clusters ((k)).</li>
-<li>Randomly assign initial cluster centers.</li>
-<li>Assign each unit to the nearest center.</li>
-<li>Update centers and repeat until stable.</li>
-</ol></li>
-<li><strong>Application:</strong> Often used to create clusters or strata using continuous auxiliary variables (e.g., income, environmental gradients).</li>
-</ul>
+<li>Begin with one row for each spatial unit and columns for the variables that define similarity.</li>
+<li>Use <code>st_drop_geometry()</code> for an <code>sf</code> object, then <code>scale()</code> so variables with large units do not dominate.</li>
+<li>Run <code>kmeans(..., centers = k)</code> from the <code>stats</code> package and add the group number to the spatial data.</li>
+<li>Use <code>geom_sf(aes(fill = cluster))</code> to map the groups before sampling.</li>
+</ol>
+<p>Choose <span class="math inline">\(k\)</span> from the study purpose. K-means groups similar values, but it does not guarantee that neighbouring areas belong to the same group.</p>
+</div><div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="week11-sampling-theory_files/figure-revealjs/k-means-demo-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
 <section id="comparison-choosing-a-method" class="slide level2">
 <h2>Comparison: Choosing a Method</h2>

@@ -5,6 +5,7 @@ project:
     - node scripts/fix-docs-index-links.mjs
     - node scripts/fix-anova-figures.mjs
   resources:
+    - starter.geojson
     - HAU-logo.svg
     - pics/Laptop_duck.png
     - pics/mean_mark_boxplot_ggplot2.png

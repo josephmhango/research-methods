@@ -3601,7 +3601,7 @@
     "href": "week11-sampling-theory.html#bullseye-scenarios",
     "title": "Sampling Theory",
     "section": "Bullseye scenarios",
-    "text": "Bullseye scenarios",
+    "text": "Bullseye scenarios\n\nBias–variance bullseye plots",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -3612,7 +3612,7 @@
     "href": "week11-sampling-theory.html#part-2-sampling-theory",
     "title": "Sampling Theory",
     "section": "Part 2 – Sampling theory",
-    "text": "Part 2 – Sampling theory\n\nHow inference depends on your sampling design\nDesign-based vs model-based thinking\nError, power, and effect size",
+    "text": "Part 2 – Sampling theory\n\nSampling theory studies how we select a sample from a population and how that selection affects the conclusions we can draw about the population.\n\n\n\nPopulation\nThe full group we want to understand\n\n\n→\n\n\nSampling design\nThe rule used to select units\n\n\n→\n\n\nSample\nThe units we observe\n\n\n→\n\n\nInference\nWhat the sample supports us to say\n\n\nThe sampling design links the observed sample to the wider population.",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -3722,7 +3722,7 @@
     "href": "week11-sampling-theory.html#spatial-example-create-a-study-region-in-r",
     "title": "Sampling Theory",
     "section": "Spatial example – create a study region in R",
-    "text": "Spatial example – create a study region in R",
+    "text": "Spatial example – create a study region in R\n\n\nThe grid represents the sampling frame. Each cell is a place that we could select, and colour shows the pollution value that we want the sample to represent.\nStart with a shapefile in R\n\nLoad the sf, dplyr, and ggplot2 packages.\nUse st_read() to load a .shp or .gpkg boundary. Keep the companion shapefile parts in the same folder.\nUse st_make_grid() to create candidate cells, then st_intersection() to trim the grid to the boundary.\nUse geom_sf() to check the complete frame before selecting locations.",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -3733,7 +3733,7 @@
     "href": "week11-sampling-theory.html#convenience-sampling",
     "title": "Sampling Theory",
     "section": "Convenience sampling",
-    "text": "Convenience sampling\n\nConvenience sampling selects units that are easiest to reach or access, rather than using random or systematic selection.\nThis approach is often quick and low-cost, relying on availability rather than a defined sampling plan.\nIt does not ensure that every member of the population has a chance of selection, introducing selection bias.\nAs a result, the sample may not be representative, and findings may not generalize to the broader population.\nIn environmental studies, examples include sampling near roads, field stations, or other easily accessible sites.",
+    "text": "Convenience sampling\n\n\nConvenience sampling selects locations that are easy to reach, such as sites near a road or field station. This saves time, but it can miss parts of the study region and create selection bias.\nHow this works in R\n\nUse st_read() to load the full frame and an access layer, such as roads.\nUse st_filter() to find locations near the roads. Use filter() if the data already contain an accessibility column.\nUse geom_sf() to plot the selected sites over the full frame.\nCompare the selected area with the full region before interpreting the sample.",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -3744,7 +3744,7 @@
     "href": "week11-sampling-theory.html#simple-random-sampling-srs",
     "title": "Sampling Theory",
     "section": "Simple random sampling (SRS)",
-    "text": "Simple random sampling (SRS)\n\nSimple Random Sampling (SRS) is a method where every unit in the population has an equal and independent chance of being selected.\nSRS does not consider spatial, temporal, or group structure—samples are chosen uniformly from the entire sampling frame.\nThis approach is easy to implement and provides unbiased estimates as long as all units are accessible.\nIt may be inefficient in populations with strong spatial structure or gradients, potentially missing some areas entirely.\nSRS requires a complete list of all units and may not be practical when access or sampling is logistically constrained.\n\n\nn_srs &lt;- 20\n\nsrs_sample &lt;- grid |&gt;\n  sample_n(n_srs)\n\nggplot() +\n  geom_tile(data = grid, aes(x, y, fill = value), color = \"grey90\") +\n  geom_point(data = srs_sample, aes(x, y), color = \"black\", size = 2) +\n  scale_fill_viridis_c(option = \"C\") +\n  coord_equal() +\n  labs(title = paste0(\"Simple random sample (n = \", n_srs, \")\"), subtitle = \"Unbiased under SRS\", fill = \"Value\")",
+    "text": "Simple random sampling (SRS)\n\n\nEvery grid cell has the same independent chance of selection.\nStrength\nThe random design supports unbiased population estimates.\nTrade-off\nThe selected locations can leave spatial gaps, even when the method is fair.\n\n\n\n\n\n\nSimple random sample",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -3755,7 +3755,7 @@
     "href": "week11-sampling-theory.html#stratified-sampling",
     "title": "Sampling Theory",
     "section": "Stratified sampling",
-    "text": "Stratified sampling\n\nStratified sampling divides the population into distinct subgroups (strata) based on important characteristics (such as habitat, region, or demographic group).\nSamples are randomly selected from within each stratum, ensuring that all segments of the population are represented in the final sample.\nImproves precision of estimates, especially when there is substantial difference between strata but more similarity within each stratum.\nThe number of samples from each stratum can be proportional to its size or allocated equally, depending on study goals.\nAnalysis must account for stratification by appropriately weighting or aggregating results across strata to produce unbiased population-level estimates.\n\n\ngrid_strat &lt;- grid |&gt;\n  mutate(\n    stratum = cut(\n      y,\n      breaks = c(0, 3.33, 6.66, 10.1),\n      labels = c(\"South\", \"Middle\", \"North\")\n    )\n  )\n\nn_per_stratum &lt;- 8\n\nstrat_sample &lt;- grid_strat |&gt;\n  group_by(stratum) |&gt;\n  sample_n(n_per_stratum) |&gt;\n  ungroup()\n\nggplot() +\n  geom_tile(data = grid_strat, aes(x, y, fill = value), color = \"grey90\") +\n  geom_point(data = strat_sample, aes(x, y, shape = stratum), color = \"black\", size = 2) +\n  scale_fill_viridis_c(option = \"C\") +\n  coord_equal() +\n  labs(title = \"Stratified sampling\", subtitle = \"Better coverage across landscape\", fill = \"Value\", shape = \"Stratum\")",
+    "text": "Stratified sampling\n\n\nThe design divides the frame into three bands, then selects units randomly inside each band.\nStrength\nEvery part of the north to south gradient receives planned coverage.\nTrade-off\nThe analysis must respect the number of units and selection chance in each stratum.\n\n\n\n\n\n\nStratified sampling by north/south bands",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -3766,7 +3766,7 @@
     "href": "week11-sampling-theory.html#cluster-sampling",
     "title": "Sampling Theory",
     "section": "Cluster sampling",
-    "text": "Cluster sampling\n\nCluster sampling groups the population into clusters (e.g., spatial blocks, villages, or schools) that are often based on natural or convenient divisions.\nRandomly selects entire clusters, then samples all (or a subset of) units within those chosen clusters, rather than drawing from the population at large.\nReduces cost and logistical effort, since sampling is concentrated in a small number of locations, making it practical for widely dispersed populations.\nWorks best when clusters are similar to each other but internally heterogeneous, so that each selected cluster is representative of the whole population.\nStatistical analysis must account for the cluster structure, as observations within clusters may be more alike—this increases sampling error compared to simple random sampling.",
+    "text": "Cluster sampling\n\n\nCluster sampling divides the frame into groups, such as villages or map blocks, then randomly selects whole groups. Sampling stays concentrated, which can reduce travel and field costs.\nHow this works with shapefiles\n\nLoad the sampling units and cluster boundaries with st_read().\nUse st_join() to give every sampling unit a cluster ID.\nUse sample() to select cluster IDs, then filter() to keep their units.\nUse geom_sf() to check the selected clusters.\n\nUnits within one cluster may be similar, so the later analysis must retain the cluster ID.",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -3810,7 +3810,7 @@
     "href": "week11-sampling-theory.html#statistical-methods-example-k-means-clustering",
     "title": "Sampling Theory",
     "section": "Statistical Methods – Example: k-means Clustering",
-    "text": "Statistical Methods – Example: k-means Clustering\n\nk-means is an algorithm that partitions units into (k) clusters so that units within a cluster are more similar to each other than to those in other clusters.\nSteps:\n\nSpecify number of clusters ((k)).\nRandomly assign initial cluster centers.\nAssign each unit to the nearest center.\nUpdate centers and repeat until stable.\n\nApplication: Often used to create clusters or strata using continuous auxiliary variables (e.g., income, environmental gradients).",
+    "text": "Statistical Methods – Example: k-means Clustering\n\nk-means is an algorithm that partitions units into (k) clusters so that units within a cluster are more similar to each other than to those in other clusters.\nSteps:\n\nSpecify number of clusters ((k)).\nRandomly assign initial cluster centers.\nAssign each unit to the nearest center.\nUpdate centers and repeat until stable.\n\nApplication: Often used to create clusters or strata using continuous auxiliary variables (e.g., income, environmental gradients).\n\n\nCreating strata/clusters using k-means clustering on two variables",
     "crumbs": [
       "Week 11: Sampling",
       "Sampling Theory"
@@ -8474,7 +8474,7 @@
     "href": "week11-spatial-sampling.html",
     "title": "Spatial Sampling in R",
     "section": "",
-    "text": "Code\n# Core packages\nlibrary(sf)\nlibrary(dplyr)\nlibrary(ggplot2)\nlibrary(purrr)\nlibrary(tidyr)\n\nset.seed(1234)",
+    "text": "A GeoJSON can hold the same basic information as a shapefile: the shapes on the map and the information attached to them. The difference you will notice first is that GeoJSON keeps both in one file. You do not need to keep a separate set of files together as you do with a shapefile in ArcGIS.\nImagine you want to measure soil moisture across a field. You have time to visit only some locations. First, use the boundary alone to plan three random sampling designs. Then use a few practice readings to see how a model can guide your next visits.\n\n\n\nYour route\nTime\n\n\n\n\nOpen the field and build the sampling frame\n25 min\n\n\nDraw a simple random sample\n15 min\n\n\nSample from both parts of the field\n20 min\n\n\nSample by groups of nearby sites\n15 min\n\n\nUse a model to plan follow-up visits\n15 min\n\n\nSave and check Garmin waypoints\n10 min\n\n\n\nR is free. You can use it for familiar GIS tasks, such as opening a boundary, drawing a grid and exporting map layers. Save your commands in an R script so you can run them again and see how you made each choice.\n\n\n\nDownload starter.geojson. Put it in the same folder as your RStudio project. Start R from that folder so it can find the file by name.\nIf you do not have the packages, run install.packages(c(\"sf\", \"dplyr\", \"ggplot2\")) once. Then open Load packages and run the code. Use sf for shapes, dplyr to select rows, and ggplot2 to draw maps.\nIn each section, read the short explanation, open the code, and run it in order. Compare your result with the map on this page.\n\nYou do not need to learn all of ggplot2 today. Read each geom_sf() line as “draw this layer”. R draws the layers in order, so we add the selected sites last to place them on top. Focus on what each map tells you about the sample.\n\n\nLoad packages\nlibrary(sf)\n\n\nLinking to GEOS 3.12.2, GDAL 3.9.3, PROJ 9.4.1; sf_use_s2() is TRUE\n\n\nLoad packages\nlibrary(dplyr)\n\n\n\nAttaching package: 'dplyr'\n\n\nThe following objects are masked from 'package:stats':\n\n    filter, lag\n\n\nThe following objects are masked from 'package:base':\n\n    intersect, setdiff, setequal, union\n\n\nLoad packages\nlibrary(ggplot2)\n\n\nWarning: package 'ggplot2' was built under R version 4.4.3\n\n\n\n\n\nst_read() loads the boundary as an sf object: a table with a column that stores map shapes. The boundary is a polygon, a shape with a closed edge. Its original coordinates use longitude and latitude in degrees. For a grid spaced in metres, use st_transform() to switch to British National Grid (EPSG:27700), a coordinate system suited to this UK site. The field stays in the same place.\n\n\nRead, project and map the field\nfield &lt;- st_read(\"starter.geojson\", quiet = TRUE)\nfield &lt;- st_transform(field, 27700)\n\nggplot() +\n  geom_sf(data = field, fill = \"#dbeafe\", colour = \"#123b63\") +\n  labs(title = \"Start with the field boundary\") +\n  theme_void()\n\n\n\n\n\nThe boundary marks the field. The fill shows its extent, not a soil measurement.\n\n\n\n\n\n\n\nA sampling unit is one item you can select. Here it is one point where you could take a soil reading. The sampling frame is the full list of those points.\nst_make_grid() places points at the centres of 25 m squares across the rectangle around the field. Some points fall outside the field. st_filter() keeps only those inside or on its boundary. Each point gets an ID so you can find it again. A grid point is a possible visit, not a reading for the whole square around it.\n\n\nBuild and map the list of possible sites\ngrid_points &lt;- st_make_grid(field, cellsize = 25, what = \"centers\")\nsites &lt;- st_sf(geometry = grid_points)\nsites &lt;- st_filter(sites, field)\nsites$site_id &lt;- seq_len(nrow(sites))\n\nbase_map &lt;- ggplot() +\n  geom_sf(data = field, fill = \"#f0f7ff\", colour = \"#123b63\") +\n  geom_sf(data = sites, colour = \"#829ab1\", size = 0.8) +\n  theme_void()\n\nbase_map + labs(title = \"Where could you take a reading?\")\n\n\n\n\n\nEach dot is a possible site. The grid sets out the choices before you pick a sample.\n\n\n\n\n\n\n\n\n\n\nTipMap check 1\n\n\n\nPoint to a dot and explain what it stands for. How is the full set of dots different from the sites you will actually visit?",
     "crumbs": [
       "Week 11: Sampling",
       "Spatial Sampling in R"
@@ -11987,6 +11987,281 @@
     "crumbs": [
       "Week 8: ANOVA",
       "Main tutorial"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#reflection-pause-1",
+    "href": "week11-sampling-theory.html#reflection-pause-1",
+    "title": "Sampling Theory",
+    "section": "Reflection pause 1",
+    "text": "Reflection pause 1\nPause for reflection. Use two minutes to consolidate the concept that has just concluded.\n\nWhat is the most important idea from the completed section?\nHow would you explain that idea in your own words?\nWhat question would you like to resolve before continuing?",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#randomness-begins-with-the-sample-we-draw",
+    "href": "week11-sampling-theory.html#randomness-begins-with-the-sample-we-draw",
+    "title": "Sampling Theory",
+    "section": "Randomness begins with the sample we draw",
+    "text": "Randomness begins with the sample we draw\nThe population can remain fixed while a random design selects different units on each attempt. The estimates change because the samples change.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#design-based-inference-follows-the-selection-rule",
+    "href": "week11-sampling-theory.html#design-based-inference-follows-the-selection-rule",
+    "title": "Sampling Theory",
+    "section": "Design-based inference follows the selection rule",
+    "text": "Design-based inference follows the selection rule\n\n\n\nStart with a defined population and a sampling frame.\nUse a random rule that gives each unit a known chance of selection.\nUse those selection chances to estimate population values and sampling uncertainty.\n\nThe design creates the randomness that supports the inference.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#model-based-inference-follows-an-assumed-pattern",
+    "href": "week11-sampling-theory.html#model-based-inference-follows-an-assumed-pattern",
+    "title": "Sampling Theory",
+    "section": "Model-based inference follows an assumed pattern",
+    "text": "Model-based inference follows an assumed pattern\n\n\n\nDescribe how the response is expected to vary using a probability model.\nEstimate the model from observed units.\nPredict beyond the sample if the model describes the population well.\n\nA hybrid approach starts with a sound probability sample, then uses a model to improve precision.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#simple-random-sampling-selects-units-across-the-full-frame",
+    "href": "week11-sampling-theory.html#simple-random-sampling-selects-units-across-the-full-frame",
+    "title": "Sampling Theory",
+    "section": "Simple random sampling selects units across the full frame",
+    "text": "Simple random sampling selects units across the full frame\n\n\n\nEvery unit has the same chance of selection.\nEach choice is made independently.\nThe realised sample can still leave gaps by chance.\n\nUse it when: you have a complete sampling frame and travel between units is practical.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#stratified-sampling-protects-coverage-of-important-groups",
+    "href": "week11-sampling-theory.html#stratified-sampling-protects-coverage-of-important-groups",
+    "title": "Sampling Theory",
+    "section": "Stratified sampling protects coverage of important groups",
+    "text": "Stratified sampling protects coverage of important groups\n\n\n\nDivide the population into meaningful strata before sampling.\nDraw a random sample inside every stratum.\nCoverage is planned rather than left to chance.\n\nUse it when: each group must be represented or values differ strongly between groups.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#cluster-sampling-concentrates-work-in-selected-groups",
+    "href": "week11-sampling-theory.html#cluster-sampling-concentrates-work-in-selected-groups",
+    "title": "Sampling Theory",
+    "section": "Cluster sampling concentrates work in selected groups",
+    "text": "Cluster sampling concentrates work in selected groups\n\n\n\nDivide the population into natural or practical clusters.\nRandomly select clusters rather than isolated units.\nObserve all units, or a sample of units, inside the chosen clusters.\n\nUse it when: travel and fieldwork costs make a dispersed sample difficult.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#type-i-error-is-a-rare-sample-under-a-true-null-hypothesis",
+    "href": "week11-sampling-theory.html#type-i-error-is-a-rare-sample-under-a-true-null-hypothesis",
+    "title": "Sampling Theory",
+    "section": "Type I error is a rare sample under a true null hypothesis",
+    "text": "Type I error is a rare sample under a true null hypothesis\n\n\nWe choose a critical value before collecting data. If \\(H_0\\) is true, a random sample can still produce a statistic beyond that boundary.\n\nThe shaded tail is \\(\\alpha\\).\nWith \\(\\alpha = 0.05\\), 5% of repeated samples would enter this region when \\(H_0\\) is true.\nRejecting \\(H_0\\) in this situation is a Type I error.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#type-ii-error-occurs-when-a-real-effect-remains-below-the-boundary",
+    "href": "week11-sampling-theory.html#type-ii-error-occurs-when-a-real-effect-remains-below-the-boundary",
+    "title": "Sampling Theory",
+    "section": "Type II error occurs when a real effect remains below the boundary",
+    "text": "Type II error occurs when a real effect remains below the boundary\n\n\n\nSet the critical value using the null distribution.\nSpecify the effect size that would be meaningful under the alternative hypothesis.\nMeasure how much of that alternative distribution remains below the critical value.\n\nThe shaded area is \\(\\beta\\): the probability of failing to reject \\(H_0\\) when the specified effect is real. We calculate \\(\\beta\\) for a chosen effect size because each possible true effect produces a different value of \\(\\beta\\). If we overestimate the true effect, the distributions overlap more than planned, so the actual \\(\\beta\\) is larger and the study is more likely to miss the real effect.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#power-is-the-probability-of-detecting-the-effect-we-planned-for",
+    "href": "week11-sampling-theory.html#power-is-the-probability-of-detecting-the-effect-we-planned-for",
+    "title": "Sampling Theory",
+    "section": "Power is the probability of detecting the effect we planned for",
+    "text": "Power is the probability of detecting the effect we planned for\nPower equals \\(1-\\beta\\). We increase power by reducing the part of the alternative distribution that remains below the critical value.\n\nPlan for a large \\(1-\\beta\\), often 0.80 or higher, so a meaningful effect has a good chance of crossing the decision boundary.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#smaller-effects-require-larger-samples",
+    "href": "week11-sampling-theory.html#smaller-effects-require-larger-samples",
+    "title": "Sampling Theory",
+    "section": "Smaller effects require larger samples",
+    "text": "Smaller effects require larger samples\nThis example holds power at 80% and \\(\\alpha\\) at 0.05 for a two-sample t-test. Detecting a subtle difference requires more observations because the two sampling distributions overlap more strongly.\n\nRequired sample size as a function of effect size",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#reflection-pause-2",
+    "href": "week11-sampling-theory.html#reflection-pause-2",
+    "title": "Sampling Theory",
+    "section": "Reflection pause 2",
+    "text": "Reflection pause 2\nPause for reflection. Use two minutes to consolidate the concept that has just concluded.\n\nWhat is the most important idea from the completed section?\nHow would you explain that idea in your own words?\nWhat question would you like to resolve before continuing?",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#reflection-pause-3",
+    "href": "week11-sampling-theory.html#reflection-pause-3",
+    "title": "Sampling Theory",
+    "section": "Reflection pause 3",
+    "text": "Reflection pause 3\nPause for reflection. Use two minutes to consolidate the concept that has just concluded.\n\nWhat is the most important idea from the completed section?\nHow would you explain that idea in your own words?\nWhat question would you like to resolve before continuing?",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-sampling-theory.html#k-means-can-create-groups-from-auxiliary-variables",
+    "href": "week11-sampling-theory.html#k-means-can-create-groups-from-auxiliary-variables",
+    "title": "Sampling Theory",
+    "section": "k-means can create groups from auxiliary variables",
+    "text": "k-means can create groups from auxiliary variables\n\n\nkmeans() groups sampling units that have similar values. For example, it can use pollution and elevation to create candidate strata before sampling.\nHow this works in R\n\nBegin with one row for each spatial unit and columns for the variables that define similarity.\nUse st_drop_geometry() for an sf object, then scale() so variables with large units do not dominate.\nRun kmeans(..., centers = k) from the stats package and add the group number to the spatial data.\nUse geom_sf(aes(fill = cluster)) to map the groups before sampling.\n\nChoose \\(k\\) from the study purpose. K-means groups similar values, but it does not guarantee that neighbouring areas belong to the same group.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Sampling Theory"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#set-up-your-workspace",
+    "href": "week11-spatial-sampling.html#set-up-your-workspace",
+    "title": "Spatial Sampling in R",
+    "section": "",
+    "text": "Download starter.geojson. Put it in the same folder as your RStudio project. Start R from that folder so it can find the file by name.\nIf you do not have the packages, run install.packages(c(\"sf\", \"dplyr\", \"ggplot2\")) once. Then open Load packages and run the code. Use sf for shapes, dplyr to select rows, and ggplot2 to draw maps.\nIn each section, read the short explanation, open the code, and run it in order. Compare your result with the map on this page.\n\nYou do not need to learn all of ggplot2 today. Read each geom_sf() line as “draw this layer”. R draws the layers in order, so we add the selected sites last to place them on top. Focus on what each map tells you about the sample.\n\n\nLoad packages\nlibrary(sf)\n\n\nLinking to GEOS 3.12.2, GDAL 3.9.3, PROJ 9.4.1; sf_use_s2() is TRUE\n\n\nLoad packages\nlibrary(dplyr)\n\n\n\nAttaching package: 'dplyr'\n\n\nThe following objects are masked from 'package:stats':\n\n    filter, lag\n\n\nThe following objects are masked from 'package:base':\n\n    intersect, setdiff, setequal, union\n\n\nLoad packages\nlibrary(ggplot2)\n\n\nWarning: package 'ggplot2' was built under R version 4.4.3",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#read-the-field-boundary",
+    "href": "week11-spatial-sampling.html#read-the-field-boundary",
+    "title": "Spatial Sampling in R",
+    "section": "",
+    "text": "st_read() loads the boundary as an sf object: a table with a column that stores map shapes. The boundary is a polygon, a shape with a closed edge. Its original coordinates use longitude and latitude in degrees. For a grid spaced in metres, use st_transform() to switch to British National Grid (EPSG:27700), a coordinate system suited to this UK site. The field stays in the same place.\n\n\nRead, project and map the field\nfield &lt;- st_read(\"starter.geojson\", quiet = TRUE)\nfield &lt;- st_transform(field, 27700)\n\nggplot() +\n  geom_sf(data = field, fill = \"#dbeafe\", colour = \"#123b63\") +\n  labs(title = \"Start with the field boundary\") +\n  theme_void()\n\n\n\n\n\nThe boundary marks the field. The fill shows its extent, not a soil measurement.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#make-a-grid-of-possible-sites",
+    "href": "week11-spatial-sampling.html#make-a-grid-of-possible-sites",
+    "title": "Spatial Sampling in R",
+    "section": "",
+    "text": "A sampling unit is one item you can select. Here it is one point where you could take a soil reading. The sampling frame is the full list of those points.\nst_make_grid() places points at the centres of 25 m squares across the rectangle around the field. Some points fall outside the field. st_filter() keeps only those inside or on its boundary. Each point gets an ID so you can find it again. A grid point is a possible visit, not a reading for the whole square around it.\n\n\nBuild and map the list of possible sites\ngrid_points &lt;- st_make_grid(field, cellsize = 25, what = \"centers\")\nsites &lt;- st_sf(geometry = grid_points)\nsites &lt;- st_filter(sites, field)\nsites$site_id &lt;- seq_len(nrow(sites))\n\nbase_map &lt;- ggplot() +\n  geom_sf(data = field, fill = \"#f0f7ff\", colour = \"#123b63\") +\n  geom_sf(data = sites, colour = \"#829ab1\", size = 0.8) +\n  theme_void()\n\nbase_map + labs(title = \"Where could you take a reading?\")\n\n\n\n\n\nEach dot is a possible site. The grid sets out the choices before you pick a sample.\n\n\n\n\n\n\n\n\n\n\nTipMap check 1\n\n\n\nPoint to a dot and explain what it stands for. How is the full set of dots different from the sites you will actually visit?",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#give-each-site-a-group",
+    "href": "week11-spatial-sampling.html#give-each-site-a-group",
+    "title": "Spatial Sampling in R",
+    "section": "Give each site a group",
+    "text": "Give each site a group\nst_coordinates() gives an east–west coordinate (first column) and a north–south coordinate (second column) for each point. The median is the middle value when you sort the coordinates. Use the middle north–south value as the cut: sites on or above it are in the North group, and sites below it are in the South group. In your own study, you could use soil type or land use if that gives a better reason for making groups.\n\n\nLabel each site North or South\ncoords &lt;- st_coordinates(sites)\nnorthing &lt;- coords[, 2]\ncut_line &lt;- median(northing)\nsites$stratum &lt;- ifelse(northing &gt;= cut_line, \"North\", \"South\")\ntable(sites$stratum)\n\n\n\nNorth South \n  118    86",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#draw-ten-sites-from-each-group",
+    "href": "week11-spatial-sampling.html#draw-ten-sites-from-each-group",
+    "title": "Spatial Sampling in R",
+    "section": "Draw ten sites from each group",
+    "text": "Draw ten sites from each group\ngroup_by() tells R to treat North and South as separate lists. slice_sample(n = 10) draws ten sites from each list, and ungroup() ends that instruction. Both groups get the same number of visits in this example. If they contain different numbers of possible sites, their chances of selection differ. Keep the group labels so you can account for that if you later estimate a mean for the whole field.\n\n\nDraw and map ten sites from each stratum\nset.seed(120)\nstratified_sites &lt;- group_by(sites, stratum)\nstratified_sites &lt;- slice_sample(stratified_sites, n = 10)\nstratified_sites &lt;- ungroup(stratified_sites)\n\nbase_map +\n  geom_sf(data = sites, aes(colour = stratum), size = 0.9, alpha = 0.5) +\n  geom_sf(data = stratified_sites, aes(colour = stratum), size = 2.5) +\n  scale_colour_manual(values = c(North = \"#1666a8\", South = \"#b85a20\")) +\n  labs(title = \"Draw from both lists\", colour = \"Stratum\")\n\n\n\n\n\nColour shows the two strata. Larger dots show the sites selected within each stratum.\n\n\n\n\n\n\n\n\n\n\nTipMap check 3\n\n\n\nCompare this map with the simple random sample. What did the new rule guarantee? Can it still leave gaps within a group?",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#make-larger-map-blocks",
+    "href": "week11-spatial-sampling.html#make-larger-map-blocks",
+    "title": "Spatial Sampling in R",
+    "section": "Make larger map blocks",
+    "text": "Make larger map blocks\nUse st_make_grid() again, this time to draw squares 100 m wide. Give each block a number. st_join() adds that number to each site based on which block contains it. The two grids start at the same corner, and the sites sit at the centres of their 25 m squares, away from the block edges. Here the blocks are based on location. A method such as k-means can instead group sites with similar values, such as elevation. Those sites may be far apart, so check the map before using such groups to plan visits.\n\n\nGive each site a block number\nblock_shapes &lt;- st_make_grid(field, cellsize = 100)\nblocks &lt;- st_sf(block_id = seq_along(block_shapes), geometry = block_shapes)\ncluster_frame &lt;- st_join(sites, blocks)",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#draw-three-blocks-and-visit-their-sites",
+    "href": "week11-spatial-sampling.html#draw-three-blocks-and-visit-their-sites",
+    "title": "Spatial Sampling in R",
+    "section": "Draw three blocks and visit their sites",
+    "text": "Draw three blocks and visit their sites\nunique() makes a list with one entry per block that contains sites. sample() draws three block numbers at random. semi_join() keeps the site rows with a matching block number. Look at the large dots on the map: some parts of the field have no visits at all. The total number of visits can also change from one draw to the next because blocks near the edge may hold fewer sites.\n\n\nDraw and map three blocks and their sites\nset.seed(130)\nchosen_blocks &lt;- sample(unique(cluster_frame$block_id), size = 3)\nblock_list &lt;- data.frame(block_id = chosen_blocks)\ncluster_sites &lt;- semi_join(cluster_frame, block_list, by = \"block_id\")\nselected_blocks &lt;- semi_join(blocks, block_list, by = \"block_id\")\n\nbase_map +\n  geom_sf(data = blocks, fill = NA, colour = \"#aebdca\") +\n  geom_sf(data = selected_blocks, fill = NA, colour = \"#b85a20\", linewidth = 1) +\n  geom_sf(data = cluster_sites, colour = \"#b85a20\", size = 2.5) +\n  labs(title = \"Draw blocks, then visit their sites\")\n\n\n\n\n\nOrange outlines show the selected blocks. Orange dots show every site to visit in those blocks.\n\n\n\n\nNearby soil readings can be similar. Even if you visit many sites, visits in just a few blocks may tell you less about the whole field than a sample spread across it. Keep the block IDs for later analysis.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#choose-a-design-and-save-a-map-layer",
+    "href": "week11-spatial-sampling.html#choose-a-design-and-save-a-map-layer",
+    "title": "Spatial Sampling in R",
+    "section": "Choose a design and save a map layer",
+    "text": "Choose a design and save a map layer\n\nDecide which design you would use if you need readings in both halves of the field. Decide again if reducing travel is your main concern. Point to evidence on the maps for each choice.\nRun the export code to save the stratified sites. st_transform() converts the coordinates back to longitude and latitude for GeoJSON. st_write() writes one file. If you run the code again, change the output name or remove your previous export first.\nOpen the export in ArcGIS to check the sites and their group labels. Save your R script with the original boundary file so you can trace the plan from start to finish.\n\n\n\nSave your selected sites as a GeoJSON\nexport_sites &lt;- st_transform(stratified_sites, 4326)\nst_write(export_sites, \"stratified_sites.geojson\")",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#fit-and-use-a-simple-model",
+    "href": "week11-spatial-sampling.html#fit-and-use-a-simple-model",
+    "title": "Spatial Sampling in R",
+    "section": "Fit and use a simple model",
+    "text": "Fit and use a simple model\nUse the 20 sites from the simple random sample as your pilot sites, or sites from a first round of visits. R makes up soil moisture readings for this example. In a real study, use the moisture readings that you recorded at those sites.\n\nUse lm() to fit a straight line to the pilot readings. In moisture ~ north_m, the value on the left is what you want to predict. The value on the right is what you use to make that prediction.\nUse predict() to estimate moisture at each site in the frame. A prediction is a value to check in the field.\n\n\n\nFit a line to practice readings and predict across the field\nmodel_frame &lt;- sites\nmodel_frame$north_m &lt;- northing - min(northing)\n\npilot &lt;- random_sites\npilot$north_m &lt;- st_coordinates(pilot)[, 2] - min(northing)\nset.seed(140)\npilot$moisture &lt;- 18 + 0.03 * pilot$north_m + rnorm(nrow(pilot), sd = 2)\n\nmoisture_model &lt;- lm(moisture ~ north_m, data = pilot)\nmodel_frame$predicted &lt;- predict(moisture_model, newdata = model_frame)",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#choose-new-sites-to-check",
+    "href": "week11-spatial-sampling.html#choose-new-sites-to-check",
+    "title": "Spatial Sampling in R",
+    "section": "Choose new sites to check",
+    "text": "Choose new sites to check\nanti_join() removes the sites you have already visited by matching their IDs. slice_max() takes the eight remaining sites with the highest predicted moisture. The first round used a random draw. This follow-up uses the model to target sites that could help answer the new question.\n\n\nChoose eight follow-up sites and map the predictions\npilot_ids &lt;- st_drop_geometry(pilot)[\"site_id\"]\nunvisited &lt;- anti_join(model_frame, pilot_ids, by = \"site_id\")\nmodel_sites &lt;- slice_max(unvisited, predicted, n = 8, with_ties = FALSE)\n\nbase_map +\n  geom_sf(data = model_frame, aes(colour = predicted), size = 2) +\n  geom_sf(data = pilot, shape = 4, colour = \"#263238\", size = 2.5) +\n  geom_sf(data = model_sites, shape = 1, colour = \"black\", size = 3.8) +\n  scale_colour_viridis_c(name = \"Predicted\\nmoisture (%)\") +\n  labs(title = \"Use pilot readings to choose the next visits\")\n\n\n\n\n\nColour shows predicted moisture. Crosses mark the pilot sites. Black rings mark the new sites you would visit.\n\n\n\n\n\n\n\n\n\n\nTipCheck what the model can tell you\n\n\n\nWhere did the new sites land? The model uses only distance north, so it can miss a wet patch in the south. This plan helps you check places the model expects to be wet. If you want to estimate average moisture across the field, use a design that covers the whole field and accounts for how sites were selected.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
+    ]
+  },
+  {
+    "objectID": "week11-spatial-sampling.html#send-the-file-to-your-garmin",
+    "href": "week11-spatial-sampling.html#send-the-file-to-your-garmin",
+    "title": "Spatial Sampling in R",
+    "section": "Send the file to your Garmin",
+    "text": "Send the file to your Garmin\n\nIf your handheld supports BaseCamp transfers, connect it by USB. In BaseCamp, use File → Import to open soil_waypoints.gpx, then send the waypoints to the device. For other models, use the import method in your device guide. Some models use Garmin Explore to import and sync a GPX file.\nOpen Waypoints or Waypoint Manager on the handheld. Check that the names appear, then open one point on the map and confirm it is in the field before you set out.\n\nSee Garmin’s BaseCamp transfer guide and the GPX format guide.\nFurther help: Make a grid with sf and draw rows with dplyr.",
+    "crumbs": [
+      "Week 11: Sampling",
+      "Spatial Sampling in R"
     ]
   }
 ]

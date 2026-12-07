@@ -106,11 +106,6 @@ local break_before = {
     "part 3 – spatial sampling in r",
     "judgemental (subjective) approaches"
   },
-  ["week11-spatial-sampling.qmd"] = {
-    "4. simple random sampling",
-    "5. stratified sampling",
-    "6. cluster sampling"
-  },
   ["week12-regression.qmd"] = {
     "part b — simple linear regression",
     "part c — assumptions and diagnostics",

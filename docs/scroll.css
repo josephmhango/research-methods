@@ -59,4 +59,85 @@
   height: auto !important;
 }
 
+/* Sampling theory concept flow and visual lecture layouts. */
+.reveal .sampling-flow {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 1.25rem auto;
+  width: 96%;
+}
+
+.reveal .sampling-flow .flow-step {
+  flex: 1 1 0;
+  padding: 0.8rem 0.65rem;
+  border: 2px solid #2f75b5;
+  border-radius: 0.45rem;
+  background: #eef7fc;
+  color: #123b63;
+  text-align: center;
+}
+
+.reveal .sampling-flow .flow-step p {
+  margin: 0.35rem 0 0;
+  font-size: 0.68em;
+  line-height: 1.25;
+}
+
+.reveal .sampling-flow .flow-arrow {
+  display: flex;
+  align-items: center;
+  color: #2f75b5;
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+.reveal .columns {
+  align-items: center;
+}
+
+.reveal .cell-output-display,
+.reveal .quarto-figure {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Keep the spatial R workflow slides fully visible without requiring scroll. */
+.reveal .slides section.spatial-workflow {
+  font-size: 0.62em;
+}
+
+.reveal .slides section.spatial-workflow.spatial-tight {
+  font-size: 0.57em;
+}
+
+.reveal .slides section.spatial-workflow h2 {
+  font-size: 1.65em;
+  margin-bottom: 0.45em;
+}
+
+.reveal .slides section.spatial-workflow .columns {
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+
+.reveal .slides section.spatial-workflow p {
+  line-height: 1.24;
+  margin: 0.2em 0 0.55em;
+}
+
+.reveal .slides section.spatial-workflow ol {
+  margin-top: 0.2em;
+}
+
+.reveal .slides section.spatial-workflow li {
+  line-height: 1.22;
+  margin-bottom: 0.28em;
+}
+
+.reveal .slides section.spatial-workflow > :last-child {
+  margin-bottom: 0;
+}
+
 
