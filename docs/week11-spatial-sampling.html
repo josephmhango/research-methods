@@ -396,7 +396,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#open-a-map-and-build-a-sampling-frame" id="toc-open-a-map-and-build-a-sampling-frame" class="nav-link active" data-scroll-target="#open-a-map-and-build-a-sampling-frame">1. Open a map and build a sampling frame</a>
   <ul class="collapse">
   <li><a href="#set-up-your-workspace" id="toc-set-up-your-workspace" class="nav-link" data-scroll-target="#set-up-your-workspace">Set up your workspace</a></li>
-  <li><a href="#read-the-field-boundary" id="toc-read-the-field-boundary" class="nav-link" data-scroll-target="#read-the-field-boundary">Read the field boundary</a></li>
+  <li><a href="#read-the-starter-field-boundary" id="toc-read-the-starter-field-boundary" class="nav-link" data-scroll-target="#read-the-starter-field-boundary">Read the Starter field boundary</a></li>
   <li><a href="#make-a-grid-of-possible-sites" id="toc-make-a-grid-of-possible-sites" class="nav-link" data-scroll-target="#make-a-grid-of-possible-sites">Make a grid of possible sites</a></li>
   </ul></li>
   <li><a href="#simple-random-sampling" id="toc-simple-random-sampling" class="nav-link" data-scroll-target="#simple-random-sampling">2. Simple random sampling</a></li>
@@ -411,12 +411,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#draw-three-blocks-and-visit-their-sites" id="toc-draw-three-blocks-and-visit-their-sites" class="nav-link" data-scroll-target="#draw-three-blocks-and-visit-their-sites">Draw three blocks and visit their sites</a></li>
   <li><a href="#choose-a-design-and-save-a-map-layer" id="toc-choose-a-design-and-save-a-map-layer" class="nav-link" data-scroll-target="#choose-a-design-and-save-a-map-layer">Choose a design and save a map layer</a></li>
   </ul></li>
-  <li><a href="#let-a-model-guide-your-next-visits" id="toc-let-a-model-guide-your-next-visits" class="nav-link" data-scroll-target="#let-a-model-guide-your-next-visits">5. Let a model guide your next visits</a>
-  <ul class="collapse">
-  <li><a href="#fit-and-use-a-simple-model" id="toc-fit-and-use-a-simple-model" class="nav-link" data-scroll-target="#fit-and-use-a-simple-model">Fit and use a simple model</a></li>
-  <li><a href="#choose-new-sites-to-check" id="toc-choose-new-sites-to-check" class="nav-link" data-scroll-target="#choose-new-sites-to-check">Choose new sites to check</a></li>
-  </ul></li>
-  <li><a href="#save-garmin-waypoints" id="toc-save-garmin-waypoints" class="nav-link" data-scroll-target="#save-garmin-waypoints">6. Save Garmin waypoints</a>
+  <li><a href="#save-garmin-waypoints" id="toc-save-garmin-waypoints" class="nav-link" data-scroll-target="#save-garmin-waypoints">5. Save Garmin waypoints</a>
   <ul class="collapse">
   <li><a href="#send-the-file-to-your-garmin" id="toc-send-the-file-to-your-garmin" class="nav-link" data-scroll-target="#send-the-file-to-your-garmin">Send the file to your Garmin</a></li>
   </ul></li>
@@ -454,13 +449,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="open-a-map-and-build-a-sampling-frame" class="level1">
 <h1>1. Open a map and build a sampling frame</h1>
-<p>A <strong>GeoJSON</strong> can hold the same basic information as a shapefile: the shapes on the map and the information attached to them. The difference you will notice first is that GeoJSON keeps both in <strong>one file</strong>. You do not need to keep a separate set of files together as you do with a shapefile in ArcGIS.</p>
-<p>Imagine you want to measure soil moisture across a field. You have time to visit only some locations. First, use the boundary alone to plan three random sampling designs. Then use a few practice readings to see how a model can guide your next visits.</p>
+<p>Our data today is in a <strong>GeoJSON</strong> format. It is just another spatial data format that holds the same basic information as a shapefile. That it, the shapes on the map and the information attached to them. The difference you will notice first is that GeoJSON keeps all information in <strong>one file</strong>. You do not need to keep a separate set of files together as you do with a shapefile in ArcGIS.</p>
+<p>In this tutorial, imagine you want to measure soil moisture across a field but you have time to visit only some locations. First, you will use the boundary alone to plan three random sampling designs. Then use a few practice readings to see how a model can guide your next visits.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Your route</th>
-<th style="text-align: right;">Time</th>
+<th>Your tasks</th>
+<th style="text-align: right;">Approximate time</th>
 </tr>
 </thead>
 <tbody>
@@ -481,24 +476,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: right;">15 min</td>
 </tr>
 <tr class="odd">
-<td>Use a model to plan follow-up visits</td>
-<td style="text-align: right;">15 min</td>
-</tr>
-<tr class="even">
 <td>Save and check Garmin waypoints</td>
 <td style="text-align: right;">10 min</td>
 </tr>
 </tbody>
 </table>
-<p>R is free. You can use it for familiar GIS tasks, such as opening a boundary, drawing a grid and exporting map layers. Save your commands in an R script so you can run them again and see how you made each choice.</p>
+<p>We like using R because it is free. You can use it for familiar GIS tasks, such as opening a boundary, drawing a grid and exporting map layers. Save your commands in an R script so you can run them again and see how you made each choice.</p>
 <section id="set-up-your-workspace" class="level2">
 <h2 class="anchored" data-anchor-id="set-up-your-workspace">Set up your workspace</h2>
 <ol type="1">
 <li>Download <a href="starter.geojson" download="starter.geojson">starter.geojson</a>. Put it in the same folder as your RStudio project. Start R from that folder so it can find the file by name.</li>
-<li>If you do not have the packages, run <code>install.packages(c("sf", "dplyr", "ggplot2"))</code> once. Then open <strong>Load packages</strong> and run the code. Use <code>sf</code> for shapes, <code>dplyr</code> to select rows, and <code>ggplot2</code> to draw maps.</li>
+<li>If you do not have the packages, run <code>install.packages(c("sf", "dplyr", "ggplot2"))</code> once. Then open <strong>Load packages</strong> and run the code. We use <code>sf</code> for drawing shapes, <code>dplyr</code> to select rows, and <code>ggplot2</code> to draw maps.</li>
 <li>In each section, read the short explanation, open the code, and run it in order. Compare your result with the map on this page.</li>
 </ol>
-<p>You do not need to learn all of <code>ggplot2</code> today. Read each <code>geom_sf()</code> line as “draw this layer”. R draws the layers in order, so we add the selected sites last to place them on top. Focus on what each map tells you about the sample.</p>
+<p>You do not need to learn all of <code>ggplot2</code> today. It is a package that enables advanced graphical visualisations in R, but for today, it is a means to an end, just a way to let you see the results of your work. If some of the ggplot code doesn’t make sense, it is okay as long as you can understand the output maps that it produces.</p>
+<p>We will use <code>geom_sf()</code> and similar <code>_sf</code> functions a lot. Read <code>geom_sf()</code> as if it is saying “draw this layer”. Just like ArcGIS, R draws the layers in order, so we add the selected sites last to place them on top. Focus on what each map tells you about the sample.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Load packages</summary>
@@ -534,9 +526,10 @@ Attaching package: 'dplyr'</code></pre>
 </div>
 </div>
 </section>
-<section id="read-the-field-boundary" class="level2">
-<h2 class="anchored" data-anchor-id="read-the-field-boundary">Read the field boundary</h2>
-<p><code>st_read()</code> loads the boundary as an <code>sf</code> object: a table with a column that stores map shapes. The boundary is a <strong>polygon</strong>, a shape with a closed edge. Its original coordinates use longitude and latitude in degrees. For a grid spaced in metres, use <code>st_transform()</code> to switch to British National Grid (EPSG:27700), a coordinate system suited to this UK site. The field stays in the same place.</p>
+<section id="read-the-starter-field-boundary" class="level2">
+<h2 class="anchored" data-anchor-id="read-the-starter-field-boundary">Read the Starter field boundary</h2>
+<p>We will begin our work by loading the starter geoJSON field boundary. Our task is to so a series of sampling efforts wihtin this boundary to practice how simple or mpre complex sampling plans can be made inside this boundary.</p>
+<p><code>st_read()</code> loads the boundary as an <code>sf</code> object, which is just a table with at least one column that stores map shapes. In our case, the boundary is a <strong>polygon</strong> (a shape with a closed edge). Its original coordinates use longitude and latitude in degrees. For a grid spaced in metres, use <code>st_transform()</code> to switch to British National Grid (EPSG:27700), a coordinate system suited to this UK site.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Read, project and map the field</summary>
@@ -552,7 +545,7 @@ Attaching package: 'dplyr'</code></pre>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="week11-spatial-sampling_files/figure-html/field-map-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>The boundary marks the field. The fill shows its extent, not a soil measurement.</figcaption>
+<figcaption>The boundary marks the field. The fill colour just shows its extent.</figcaption>
 </figure>
 </div>
 </div>
@@ -561,7 +554,8 @@ Attaching package: 'dplyr'</code></pre>
 <section id="make-a-grid-of-possible-sites" class="level2">
 <h2 class="anchored" data-anchor-id="make-a-grid-of-possible-sites">Make a grid of possible sites</h2>
 <p>A <strong>sampling unit</strong> is one item you can select. Here it is one point where you could take a soil reading. The <strong>sampling frame</strong> is the full list of those points.</p>
-<p><code>st_make_grid()</code> places points at the centres of 25 m squares across the rectangle around the field. Some points fall outside the field. <code>st_filter()</code> keeps only those inside or on its boundary. Each point gets an ID so you can find it again. A grid point is a possible visit, not a reading for the whole square around it.</p>
+<p>We greate our sampling frame by imposing a grid of 25m squares across the full boundary. We ignore the squares and only select the centroid coordinate of each square.</p>
+<p><code>st_make_grid()</code> places points at the centres of 25 m squares across the rectangle around the field. Some points fall outside the field. <code>st_filter()</code> keeps only those inside or on its boundary. Each point gets an ID so you can find it again. A grid point represents an area that you may visit.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Build and map the list of possible sites</summary>
@@ -603,11 +597,10 @@ Attaching package: 'dplyr'</code></pre>
 </section>
 <section id="simple-random-sampling" class="level1">
 <h1>2. Simple random sampling</h1>
-<p>Imagine putting one ticket for each site in a bag, then drawing 20 tickets. Each site has the same chance of being picked, and a ticket cannot be picked twice. That is a <strong>simple random sample</strong>. On a map, a fair draw can still leave gaps.</p>
+<p>Imagine a raffle draw where you put one ticket for each point in the grid in a bag, then drawing 20 tickets. Each site has the same chance of being picked, and a ticket cannot be picked twice. That is a <strong>simple random sample</strong>. On a map, a fair draw can still leave gaps.</p>
 <ol type="1">
 <li>Set a <strong>seed</strong> with <code>set.seed()</code>. Run this line again before the draw to get the same sample from the same list of sites.</li>
 <li>Use <code>slice_sample(n = 20)</code> to draw 20 rows from the frame. Each row contains a site ID and its location.</li>
-<li>Look for a part of the field with few blue points. Would you call that a gap in the <strong>sample</strong>, or a gap in the <strong>frame</strong>?</li>
 </ol>
 <div class="cell">
 <details class="code-fold">
@@ -645,10 +638,11 @@ Attaching package: 'dplyr'</code></pre>
 </section>
 <section id="stratified-sampling" class="level1">
 <h1>3. Stratified sampling</h1>
-<p>Suppose the north and south of the field may differ in soil moisture. You want readings from <strong>both</strong>. A <strong>stratum</strong> is one group that you decide to sample from. With <strong>stratified sampling</strong>, you split the frame into groups, then take a random sample from <strong>each</strong> group.</p>
+<p>Suppose the north and south of the field may differ in soil moisture. You want readings from <strong>both</strong>. Now we are forming strata, specific homogenous places within the field that we think are coherent and distinct. A <strong>stratum</strong> is one such group that you decide to sample from. With <strong>stratified sampling</strong>, you split the frame into groups, then take a random sample from <strong>each</strong> group.</p>
 <section id="give-each-site-a-group" class="level2">
 <h2 class="anchored" data-anchor-id="give-each-site-a-group">Give each site a group</h2>
-<p><code>st_coordinates()</code> gives an east–west coordinate (first column) and a north–south coordinate (second column) for each point. The <strong>median</strong> is the middle value when you sort the coordinates. Use the middle north–south value as the cut: sites on or above it are in the North group, and sites below it are in the South group. In your own study, you could use soil type or land use if that gives a better reason for making groups.</p>
+<p>You are responsinble for assigning groups/strata. You do that by just creatign a new column that assigns specific category labels to each row depending on which strata we think it belongs to. In this cate, i want to make a north and a south stratum, to identify whether a point is in the north part or south part of the field. I could do this manually, but i could also just identify the middle coordinate of the whole field and label everything above that middle coordinate as northern, and vice versa.</p>
+<p><code>st_coordinates()</code> gives an east–west coordinate (first column) and a north–south coordinate (second column) for each point. The <strong>median</strong> is the middle value when you sort the coordinates. Use the middle north–south value as the cut: sites on or above it are in the North group, and sites below it are in the South group. In your own study, you could use soil type or land use if that gives a better reason for making groups etc.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Label each site North or South</summary>
@@ -667,6 +661,7 @@ North South
 </section>
 <section id="draw-ten-sites-from-each-group" class="level2">
 <h2 class="anchored" data-anchor-id="draw-ten-sites-from-each-group">Draw ten sites from each group</h2>
+<p>Now that we have our grouping column, we can use it to draw an equal number of samplign points from each group. We simply take the sampling frame, group it by our new stratum column, then draw our chosen points from each subsample.</p>
 <p><code>group_by()</code> tells R to treat North and South as separate lists. <code>slice_sample(n = 10)</code> draws ten sites from each list, and <code>ungroup()</code> ends that instruction. Both groups get the same number of visits in this example. If they contain different numbers of possible sites, their chances of selection differ. Keep the group labels so you can account for that if you later estimate a mean for the whole field.</p>
 <div class="cell">
 <details class="code-fold">
@@ -711,7 +706,9 @@ North South
 <p>Now suppose the time spent walking between sites is a problem. A <strong>cluster</strong> is a group of nearby sites, such as all sites in one map block. In <strong>cluster sampling</strong>, you draw some of the groups. In this example, you visit every site in the chosen groups. A stratum tells you where you <strong>must</strong> take some readings. A cluster tells you which sites you can visit <strong>together</strong> if you draw that group.</p>
 <section id="make-larger-map-blocks" class="level2">
 <h2 class="anchored" data-anchor-id="make-larger-map-blocks">Make larger map blocks</h2>
-<p>Use <code>st_make_grid()</code> again, this time to draw squares 100 m wide. Give each block a number. <code>st_join()</code> adds that number to each site based on which block contains it. The two grids start at the same corner, and the sites sit at the centres of their 25 m squares, away from the block edges. Here the blocks are based on location. A method such as k-means can instead group sites with similar values, such as elevation. Those sites may be far apart, so check the map before using such groups to plan visits.</p>
+<p>Clusters are groups of nearby sites. They can follow a natural pattern you already know about, or be simple shapes such as squares. You can randomly choose some clusters, then sample many sites within each one. In this tutorial, we use large squares to represent clusters.</p>
+<p>The code below uses <code>st_make_grid()</code> to create squares that are 100 m wide. It gives each square a number. Then <code>st_join()</code> adds the number of the 100 m square to each site point inside it. The 100 m grid starts at the same corner as the 25 m grid. Each site point is at the centre of a 25 m square, so it is away from the edges of the 100 m squares.</p>
+<p>These clusters are based on location. A method such as k-means can instead group sites with similar measurements, such as elevation. Those sites may be far apart, so check their locations on a map before using the groups to plan visits.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Give each site a block number</summary>
@@ -723,7 +720,11 @@ North South
 </section>
 <section id="draw-three-blocks-and-visit-their-sites" class="level2">
 <h2 class="anchored" data-anchor-id="draw-three-blocks-and-visit-their-sites">Draw three blocks and visit their sites</h2>
-<p><code>unique()</code> makes a list with one entry per block that contains sites. <code>sample()</code> draws three block numbers at random. <code>semi_join()</code> keeps the site rows with a matching block number. Look at the large dots on the map: some parts of the field have no visits at all. The total number of visits can also change from one draw to the next because blocks near the edge may hold fewer sites.</p>
+<p>You have now assigned each site to a 100 m block. These blocks are the clusters. The next step is to choose three blocks at random, then visit every site in those blocks.</p>
+<p>First, make the random choice repeatable. set.seed(130) means the code will choose the same blocks each time you run it. This makes it easier to reproduce and compare results.</p>
+<p><code>cluster_frame$block_id</code> contains the block number for each site. unique() gives one copy of each number, so each block can be chosen only once. sample() then picks three block numbers at random.</p>
+<p>Next, use those numbers to select the sites and blocks. block_list puts the chosen numbers into a small table. The first semi_join() keeps the sites whose block number is in that table. The second keeps the matching block squares.</p>
+<p>Then you can draw the map. The grey outlines show all the blocks. The orange outlines show the three chosen blocks, and the orange dots show the sites to visit within them. Notice that some parts of the field have no visits. That is expected: you chose three blocks, so you visit sites only within those blocks. The total number of sites can also vary depending on which blocks are chosen. Blocks at the field edge may contain fewer sites.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Draw and map three blocks and their sites</summary>
@@ -748,12 +749,11 @@ North South
 </div>
 </div>
 </div>
-<p>Nearby soil readings can be similar. Even if you visit many sites, visits in just a few blocks may tell you less about the whole field than a sample spread across it. Keep the block IDs for later analysis.</p>
 </section>
 <section id="choose-a-design-and-save-a-map-layer" class="level2">
 <h2 class="anchored" data-anchor-id="choose-a-design-and-save-a-map-layer">Choose a design and save a map layer</h2>
 <ol type="1">
-<li>Decide which design you would use if you need readings in both halves of the field. Decide again if reducing travel is your main concern. Point to evidence on the maps for each choice.</li>
+<li>Decide which design you would like to export.</li>
 <li>Run the export code to save the stratified sites. <code>st_transform()</code> converts the coordinates back to longitude and latitude for GeoJSON. <code>st_write()</code> writes one file. If you run the code again, change the output name or remove your previous export first.</li>
 <li>Open the export in ArcGIS to check the sites and their group labels. Save your R script with the original boundary file so you can trace the plan from start to finish.</li>
 </ol>
@@ -766,76 +766,11 @@ North South
 </div>
 </section>
 </section>
-<section id="let-a-model-guide-your-next-visits" class="level1">
-<h1>5. Let a model guide your next visits</h1>
-<p>Suppose your first visit suggests that the soil gets wetter towards the north. Your new question is: <strong>Where should you go next to check for wet soil?</strong> A <strong>model</strong> is a rule that uses what you have measured to predict what you might find at other sites. Here, you will fit a straight line that links moisture to distance north, then visit sites where the model predicts wetter soil.</p>
-<section id="fit-and-use-a-simple-model" class="level2">
-<h2 class="anchored" data-anchor-id="fit-and-use-a-simple-model">Fit and use a simple model</h2>
-<p>Use the 20 sites from the simple random sample as your <strong>pilot sites</strong>, or sites from a first round of visits. R makes up soil moisture readings for this example. In a real study, use the moisture readings that you recorded at those sites.</p>
-<ol type="1">
-<li>Use <code>lm()</code> to fit a straight line to the pilot readings. In <code>moisture ~ north_m</code>, the value on the left is what you want to predict. The value on the right is what you use to make that prediction.</li>
-<li>Use <code>predict()</code> to estimate moisture at each site in the frame. A prediction is a value to check in the field.</li>
-</ol>
-<div class="cell">
-<details class="code-fold">
-<summary>Fit a line to practice readings and predict across the field</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>model_frame <span class="ot">&lt;-</span> sites</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>model_frame<span class="sc">$</span>north_m <span class="ot">&lt;-</span> northing <span class="sc">-</span> <span class="fu">min</span>(northing)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>pilot <span class="ot">&lt;-</span> random_sites</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>pilot<span class="sc">$</span>north_m <span class="ot">&lt;-</span> <span class="fu">st_coordinates</span>(pilot)[, <span class="dv">2</span>] <span class="sc">-</span> <span class="fu">min</span>(northing)</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">140</span>)</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>pilot<span class="sc">$</span>moisture <span class="ot">&lt;-</span> <span class="dv">18</span> <span class="sc">+</span> <span class="fl">0.03</span> <span class="sc">*</span> pilot<span class="sc">$</span>north_m <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(pilot), <span class="at">sd =</span> <span class="dv">2</span>)</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>moisture_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(moisture <span class="sc">~</span> north_m, <span class="at">data =</span> pilot)</span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>model_frame<span class="sc">$</span>predicted <span class="ot">&lt;-</span> <span class="fu">predict</span>(moisture_model, <span class="at">newdata =</span> model_frame)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="choose-new-sites-to-check" class="level2">
-<h2 class="anchored" data-anchor-id="choose-new-sites-to-check">Choose new sites to check</h2>
-<p><code>anti_join()</code> removes the sites you have already visited by matching their IDs. <code>slice_max()</code> takes the eight remaining sites with the highest predicted moisture. The first round used a random draw. This follow-up uses the model to target sites that could help answer the new question.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Choose eight follow-up sites and map the predictions</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pilot_ids <span class="ot">&lt;-</span> <span class="fu">st_drop_geometry</span>(pilot)[<span class="st">"site_id"</span>]</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>unvisited <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(model_frame, pilot_ids, <span class="at">by =</span> <span class="st">"site_id"</span>)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>model_sites <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(unvisited, predicted, <span class="at">n =</span> <span class="dv">8</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>base_map <span class="sc">+</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> model_frame, <span class="fu">aes</span>(<span class="at">colour =</span> predicted), <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> pilot, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">colour =</span> <span class="st">"#263238"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> model_sites, <span class="at">shape =</span> <span class="dv">1</span>, <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_c</span>(<span class="at">name =</span> <span class="st">"Predicted</span><span class="sc">\n</span><span class="st">moisture (%)"</span>) <span class="sc">+</span></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Use pilot readings to choose the next visits"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="week11-spatial-sampling_files/figure-html/model-sampling-map-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>Colour shows predicted moisture. Crosses mark the pilot sites. Black rings mark the new sites you would visit.</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled" title="Check what the model can tell you">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Check what the model can tell you
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Where did the new sites land? The model uses only distance north, so it can miss a wet patch in the south. This plan helps you check places the model expects to be wet. If you want to estimate average moisture across the field, use a design that covers the whole field and accounts for how sites were selected.</p>
-</div>
-</div>
-</section>
-</section>
 <section id="save-garmin-waypoints" class="level1">
-<h1>6. Save Garmin waypoints</h1>
-<p>A <strong>waypoint</strong> is a saved location with a name. Export your selected points as a GPX file so you can find each site on a compatible Garmin handheld. The GPX file carries the visit locations, while the GeoJSON above keeps the data for your GIS work. Neither file sets the order in which you must visit the sites.</p>
+<h1>5. Save Garmin waypoints</h1>
+<p>All this sampling is useless if we cant walk to exactly where our samples are in the field. We need to be able to export our samples to a GPS device as <strong>waypoints</strong>.</p>
+<p>A <strong>waypoint</strong> is a location saved in a GPS receiver with a name. Export your selected points as a GPX file so you can find each site on a compatible Garmin handheld. The GPX file carries the visit locations, while the GeoJSON above keeps the data for your GIS work. Neither file sets the order in which you must visit the sites.</p>
+<p>Lets save some GPX data</p>
 <ol type="1">
 <li>Choose the sites you want to visit. The code uses <code>model_sites</code>. To take the stratified sample instead, change the first line to <code>visit_sites &lt;- stratified_sites</code>.</li>
 <li>Use <code>paste0()</code> to give each point a short name based on its site ID, such as <code>W42</code>. Keep the name and the point geometry for the GPX file. Transform the points to WGS 84 (EPSG:4326) so the file uses longitude and latitude.</li>
@@ -844,15 +779,15 @@ North South
 <div class="cell">
 <details class="code-fold">
 <summary>Write named points to GPX and check the result</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>visit_sites <span class="ot">&lt;-</span> model_sites</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>visit_sites<span class="sc">$</span>name <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"W"</span>, visit_sites<span class="sc">$</span>site_id)</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>waypoints <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(visit_sites[<span class="st">"name"</span>], <span class="dv">4326</span>)</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">st_write</span>(waypoints, <span class="st">"soil_waypoints.gpx"</span>, <span class="at">layer =</span> <span class="st">"waypoints"</span>, <span class="at">driver =</span> <span class="st">"GPX"</span>)</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>waypoint_check <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">"soil_waypoints.gpx"</span>, <span class="at">layer =</span> <span class="st">"waypoints"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(waypoint_check)</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>waypoint_check<span class="sc">$</span>name</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>visit_sites <span class="ot">&lt;-</span> model_sites</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>visit_sites<span class="sc">$</span>name <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"W"</span>, visit_sites<span class="sc">$</span>site_id)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>waypoints <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(visit_sites[<span class="st">"name"</span>], <span class="dv">4326</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">st_write</span>(waypoints, <span class="st">"soil_waypoints.gpx"</span>, <span class="at">layer =</span> <span class="st">"waypoints"</span>, <span class="at">driver =</span> <span class="st">"GPX"</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>waypoint_check <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">"soil_waypoints.gpx"</span>, <span class="at">layer =</span> <span class="st">"waypoints"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(waypoint_check)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>waypoint_check<span class="sc">$</span>name</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <section id="send-the-file-to-your-garmin" class="level2">
