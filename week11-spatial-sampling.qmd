@@ -242,7 +242,7 @@ A **waypoint** is a location saved in a GPS receiver with a name. Export your se
 
 Lets save some GPX data
 
-1. Choose the sites you want to visit. The code uses `model_sites`. To take the stratified sample instead, change the first line to `visit_sites <- stratified_sites`.
+1. Choose the sites you want to visit. The code uses `stratified_sites`. To export the simple random sample instead, change the first line to `visit_sites <- random_sites`.
 2. Use `paste0()` to give each point a short name based on its site ID, such as `W42`. Keep the name and the point geometry for the GPX file. Transform the points to WGS 84 (EPSG:4326) so the file uses longitude and latitude.
 3. Use `st_write()` to save the waypoints. Give the file a new name if it already exists. Read it back and check that the count and names match before you transfer it.
 
@@ -250,7 +250,7 @@ Lets save some GPX data
 #| label: garmin-waypoints
 #| eval: false
 #| code-summary: "Write named points to GPX and check the result"
-visit_sites <- model_sites
+visit_sites <- stratified_sites
 visit_sites$name <- paste0("W", visit_sites$site_id)
 waypoints <- st_transform(visit_sites["name"], 4326)
 

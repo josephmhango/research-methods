@@ -4,11 +4,13 @@ import { fileURLToPath } from "node:url";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptDirectory, "..");
-// Publish the editable Quarto source alongside the rendered tutorial.
-copyFileSync(
-  resolve(projectRoot, "week7-statistical-inference-tutorial.qmd"),
-  resolve(projectRoot, "docs", "week7-statistical-inference-tutorial.qmd")
-);
+// Publish editable Quarto sources alongside the rendered tutorials.
+for (const source of [
+  "week7-statistical-inference-tutorial.qmd",
+  "week11-spatial-sampling.qmd",
+]) {
+  copyFileSync(resolve(projectRoot, source), resolve(projectRoot, "docs", source));
+}
 const docsIndex = resolve(projectRoot, "docs", "index.html");
 const original = readFileSync(docsIndex, "utf8");
 

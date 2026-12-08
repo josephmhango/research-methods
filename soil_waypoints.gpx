@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<gpx version="1.1" creator="GDAL 3.9.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.topografix.com/GPX/1/1" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<metadata>
+<bounds minlat="52.771652745043397" minlon="-2.432493799371641" maxlat="52.773906739781957" maxlon="-2.425091502871182"/>                                       
+</metadata>
+<wpt lat="52.77368067461336" lon="-2.426948706825788">
+  <name>W171</name>
+</wpt>
+<wpt lat="52.773451935166655" lon="-2.428058194413917">
+  <name>W153</name>
+</wpt>
+<wpt lat="52.773237868382466" lon="-2.425091502871182">
+  <name>W143</name>
+</wpt>
+<wpt lat="52.77301180780637" lon="-2.425459871305081">
+  <name>W124</name>
+</wpt>
+<wpt lat="52.773224525967208" lon="-2.428797109787833">
+  <name>W133</name>
+</wpt>
+<wpt lat="52.772991733588839" lon="-2.431018251519598">
+  <name>W109</name>
+</wpt>
+<wpt lat="52.773009146288516" lon="-2.426200989047353">
+  <name>W122</name>
+</wpt>
+<wpt lat="52.773006480141596" lon="-2.42694210667297">
+  <name>W120</name>
+</wpt>
+<wpt lat="52.773672648203316" lon="-2.429172093347986">
+  <name>W165</name>
+</wpt>
+<wpt lat="52.773906739781957" lon="-2.426580340504152">
+  <name>W184</name>
+</wpt>
+<wpt lat="52.772312142427531" lon="-2.432493799371641">
+  <name>W49</name>
+</wpt>
+<wpt lat="52.772542270803136" lon="-2.431013809585177">
+  <name>W71</name>
+</wpt>
+<wpt lat="52.772550331605913" lon="-2.428790481188306">
+  <name>W77</name>
+</wpt>
+<wpt lat="52.772103546288164" lon="-2.428044960200319">
+  <name>W44</name>
+</wpt>
+<wpt lat="52.771652745043397" lon="-2.428411096262887">
+  <name>W11</name>
+</wpt>
+<wpt lat="52.772333619211828" lon="-2.426564953709196">
+  <name>W65</name>
+</wpt>
+<wpt lat="52.772091460487196" lon="-2.431379918582331">
+  <name>W35</name>
+</wpt>
+<wpt lat="52.77210086865523" lon="-2.428786062268657">
+  <name>W42</name>
+</wpt>
+<wpt lat="52.772558350747744" lon="-2.426567151735194">
+  <name>W83</name>
+</wpt>
+<wpt lat="52.772096843526576" lon="-2.429897715151058">
+  <name>W39</name>
+</wpt>
+</gpx>

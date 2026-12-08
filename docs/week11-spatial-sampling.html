@@ -772,14 +772,14 @@ North South
 <p>A <strong>waypoint</strong> is a location saved in a GPS receiver with a name. Export your selected points as a GPX file so you can find each site on a compatible Garmin handheld. The GPX file carries the visit locations, while the GeoJSON above keeps the data for your GIS work. Neither file sets the order in which you must visit the sites.</p>
 <p>Lets save some GPX data</p>
 <ol type="1">
-<li>Choose the sites you want to visit. The code uses <code>model_sites</code>. To take the stratified sample instead, change the first line to <code>visit_sites &lt;- stratified_sites</code>.</li>
+<li>Choose the sites you want to visit. The code uses <code>stratified_sites</code>. To export the simple random sample instead, change the first line to <code>visit_sites &lt;- random_sites</code>.</li>
 <li>Use <code>paste0()</code> to give each point a short name based on its site ID, such as <code>W42</code>. Keep the name and the point geometry for the GPX file. Transform the points to WGS 84 (EPSG:4326) so the file uses longitude and latitude.</li>
 <li>Use <code>st_write()</code> to save the waypoints. Give the file a new name if it already exists. Read it back and check that the count and names match before you transfer it.</li>
 </ol>
 <div class="cell">
 <details class="code-fold">
 <summary>Write named points to GPX and check the result</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>visit_sites <span class="ot">&lt;-</span> model_sites</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>visit_sites <span class="ot">&lt;-</span> stratified_sites</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>visit_sites<span class="sc">$</span>name <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"W"</span>, visit_sites<span class="sc">$</span>site_id)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>waypoints <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(visit_sites[<span class="st">"name"</span>], <span class="dv">4326</span>)</span>
 <span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
